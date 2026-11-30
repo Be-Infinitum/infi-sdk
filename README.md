@@ -22,6 +22,8 @@ const infi = new Infi({ secretKey: process.env.INFI_SECRET_KEY! }); // sk_test_ 
 - checkouts: `const c = await infi.checkouts.create({ body: { productId, customer: { externalId } } })` — send the buyer to `c.url`; `infi.checkouts.get({ path: { checkoutId: c.id } })` reads `status` and the payments
 - webhooks: `await infi.webhooks.subscribe({ body: { url, events: ["payment.confirmed"] } })` (in live it returns `approvalUrl`); `infi.webhooks.list()`
 - delivery: `infi.products.setDeliverable({ path: { productId }, body: { kind: "link", url } })`
+- subscriptions: `await infi.subscriptions.list()`; `infi.subscriptions.cancel({ path: { subscriptionId } })`, `uncancel`, `changeOption` (the account needs the `subscriptions_api` preview; without it the API answers 404)
+- licenses: `await infi.licenses.validate({ body: { license_key } })`, `activate`, `deactivate` (Lemon Squeezy's license API)
 - config: `const plan = await infi.config.plan({ body: { document } })` e `infi.config.apply({ body }, { ifMatch: plan.planHash })`
 
 Lists paginate by cursor: `for await (const p of paginate((q) => infi.payments.list(q), { query: { limit: 50 } })) {}`.

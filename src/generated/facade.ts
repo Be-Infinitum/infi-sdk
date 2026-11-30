@@ -123,6 +123,29 @@ export class CustomersResource {
 
 }
 
+export class LicensesResource {
+  constructor(private readonly t: Transport) {}
+
+  /** POST /v1/licenses/activate (scope licenses:write) */
+  activate(...args: Args<"licenses_activate", MutationOptions>): Promise<Result<"licenses_activate">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/licenses/activate", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/licenses/deactivate (scope licenses:write) */
+  deactivate(...args: Args<"licenses_deactivate", MutationOptions>): Promise<Result<"licenses_deactivate">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/licenses/deactivate", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/licenses/validate (scope licenses:write) */
+  validate(...args: Args<"licenses_validate", MutationOptions>): Promise<Result<"licenses_validate">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/licenses/validate", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
 export class LinksResource {
   constructor(private readonly t: Transport) {}
 
@@ -204,6 +227,41 @@ export class ProductsResource {
 
 }
 
+export class SubscriptionsResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/subscriptions (scope subscriptions:read) */
+  list(...args: Args<"subscriptions_list", CallOptions>): Promise<Result<"subscriptions_list">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/subscriptions", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/subscriptions/{subscriptionId} (scope subscriptions:read) */
+  get(...args: Args<"subscriptions_get", CallOptions>): Promise<Result<"subscriptions_get">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/subscriptions/{subscriptionId}", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/subscriptions/{subscriptionId}/cancel (scope subscriptions:write) */
+  cancel(...args: Args<"subscriptions_cancel", MutationOptions>): Promise<Result<"subscriptions_cancel">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/subscriptions/{subscriptionId}/cancel", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/subscriptions/{subscriptionId}/change-option (scope subscriptions:write) */
+  changeOption(...args: Args<"subscriptions_change_option", MutationOptions>): Promise<Result<"subscriptions_change_option">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/subscriptions/{subscriptionId}/change-option", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/subscriptions/{subscriptionId}/uncancel (scope subscriptions:write) */
+  uncancel(...args: Args<"subscriptions_uncancel", MutationOptions>): Promise<Result<"subscriptions_uncancel">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/subscriptions/{subscriptionId}/uncancel", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
 export class UsageResource {
   constructor(private readonly t: Transport) {}
 
@@ -245,9 +303,11 @@ export interface Resources {
   config: ConfigResource;
   customerSessions: CustomerSessionsResource;
   customers: CustomersResource;
+  licenses: LicensesResource;
   links: LinksResource;
   payments: PaymentsResource;
   products: ProductsResource;
+  subscriptions: SubscriptionsResource;
   usage: UsageResource;
   webhooks: WebhooksResource;
 }
@@ -258,9 +318,11 @@ export function buildResources(t: Transport): Resources {
     config: new ConfigResource(t),
     customerSessions: new CustomerSessionsResource(t),
     customers: new CustomersResource(t),
+    licenses: new LicensesResource(t),
     links: new LinksResource(t),
     payments: new PaymentsResource(t),
     products: new ProductsResource(t),
+    subscriptions: new SubscriptionsResource(t),
     usage: new UsageResource(t),
     webhooks: new WebhooksResource(t),
   };
@@ -386,6 +448,33 @@ export const OPERATIONS = [
     "scope": "customers:write"
   },
   {
+    "operationId": "licenses_activate",
+    "tag": "licenses",
+    "property": "licenses",
+    "method": "activate",
+    "httpMethod": "POST",
+    "path": "/v1/licenses/activate",
+    "scope": "licenses:write"
+  },
+  {
+    "operationId": "licenses_deactivate",
+    "tag": "licenses",
+    "property": "licenses",
+    "method": "deactivate",
+    "httpMethod": "POST",
+    "path": "/v1/licenses/deactivate",
+    "scope": "licenses:write"
+  },
+  {
+    "operationId": "licenses_validate",
+    "tag": "licenses",
+    "property": "licenses",
+    "method": "validate",
+    "httpMethod": "POST",
+    "path": "/v1/licenses/validate",
+    "scope": "licenses:write"
+  },
+  {
     "operationId": "links_get_draft",
     "tag": "links",
     "property": "links",
@@ -483,6 +572,51 @@ export const OPERATIONS = [
     "httpMethod": "POST",
     "path": "/v1/products/{productId}/deliverable/upload",
     "scope": "products:write"
+  },
+  {
+    "operationId": "subscriptions_list",
+    "tag": "subscriptions",
+    "property": "subscriptions",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/subscriptions",
+    "scope": "subscriptions:read"
+  },
+  {
+    "operationId": "subscriptions_get",
+    "tag": "subscriptions",
+    "property": "subscriptions",
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/v1/subscriptions/{subscriptionId}",
+    "scope": "subscriptions:read"
+  },
+  {
+    "operationId": "subscriptions_cancel",
+    "tag": "subscriptions",
+    "property": "subscriptions",
+    "method": "cancel",
+    "httpMethod": "POST",
+    "path": "/v1/subscriptions/{subscriptionId}/cancel",
+    "scope": "subscriptions:write"
+  },
+  {
+    "operationId": "subscriptions_change_option",
+    "tag": "subscriptions",
+    "property": "subscriptions",
+    "method": "changeOption",
+    "httpMethod": "POST",
+    "path": "/v1/subscriptions/{subscriptionId}/change-option",
+    "scope": "subscriptions:write"
+  },
+  {
+    "operationId": "subscriptions_uncancel",
+    "tag": "subscriptions",
+    "property": "subscriptions",
+    "method": "uncancel",
+    "httpMethod": "POST",
+    "path": "/v1/subscriptions/{subscriptionId}/uncancel",
+    "scope": "subscriptions:write"
   },
   {
     "operationId": "usage_get",

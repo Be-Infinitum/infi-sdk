@@ -1,11 +1,15 @@
 import { expect, test } from "bun:test";
 import { OPERATIONS } from "./generated/facade.js";
 import { Infi } from "./index.js";
+import contract from "../api/openapi.sdk.json" with { type: "json" };
 
 const infi = new Infi({ secretKey: "sk_test_x" });
 
 test("every contract operation has a method at infi[tag][action]", () => {
-  expect(OPERATIONS.length).toBe(28);
+  const methods = ["get", "put", "post", "delete", "patch"];
+  const inContract = Object.values(contract.paths as Record<string, Record<string, unknown>>)
+    .flatMap((item) => Object.keys(item).filter((k) => methods.includes(k))).length;
+  expect(OPERATIONS.length as number).toBe(inContract);
   for (const o of OPERATIONS) {
     const res = (infi as any)[o.property];
     expect(res, o.operationId).toBeDefined();
