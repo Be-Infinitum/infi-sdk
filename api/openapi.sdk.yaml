@@ -6796,7 +6796,7 @@ components:
       required: [key, type, label]
       properties:
         key: {type: string}
-        type: {type: string, enum: [text, textarea, url, color, toggle, choice, list, image, video], description: "image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link."}
+        type: {type: string, enum: [text, textarea, url, color, toggle, choice, list, image, video, datetime, embed], description: "image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link."}
         label: {type: object, additionalProperties: {type: string}}
         hint: {type: object, additionalProperties: {type: string}}
         group: {type: string}

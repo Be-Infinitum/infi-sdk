@@ -4875,10 +4875,10 @@ export interface components {
             /** @description A choice's values; the first is its default. */
             options?: string[];
             /**
-             * @description image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link.
+             * @description image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link.
              * @enum {string}
              */
-            type: "text" | "textarea" | "url" | "color" | "toggle" | "choice" | "list" | "image" | "video";
+            type: "text" | "textarea" | "url" | "color" | "toggle" | "choice" | "list" | "image" | "video" | "datetime" | "embed";
         };
         SitePage: {
             sections: ({

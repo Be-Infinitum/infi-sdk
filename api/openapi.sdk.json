@@ -14311,7 +14311,7 @@
             "type": "array"
           },
           "type": {
-            "description": "image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link.",
+            "description": "image holds a key from POST /catalog/images/presign; video a YouTube or Vimeo link; datetime an RFC 3339 instant; embed a Calendly, Cal.com, Tally or Typeform link.",
             "enum": [
               "text",
               "textarea",
@@ -14321,7 +14321,9 @@
               "choice",
               "list",
               "image",
-              "video"
+              "video",
+              "datetime",
+              "embed"
             ],
             "type": "string"
           }
