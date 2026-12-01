@@ -7,7 +7,7 @@ step("Publish a one-time product");
 const draftKey = crypto.randomUUID();
 const saved = await infi.products.saveDraft({
   path: { draftKey },
-  body: { name: "PDF guide", pricingModel: "one_time", currency: "BRL", basePrice: "19.00" },
+  body: { name: "PDF guide", pricingModel: "one_time", currency: "USD", basePrice: "19.00" },
 });
 const published = await infi.products.publishDraft({ path: { draftKey } }, { ifMatch: saved.draftHash });
 const productId = published.product?.id;

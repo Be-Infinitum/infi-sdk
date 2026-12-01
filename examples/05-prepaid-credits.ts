@@ -16,7 +16,7 @@ const document: CompanyDocument = {
       name: "AI Credits",
       type: "agent",
       pricingModel: "prepaid",
-      currency: "BRL",
+      currency: "USD",
       basePrice: "0",
       billingCycle: "monthly",
       meters: [{ key: "tokens", unit: "token", aggregation: "sum" }],

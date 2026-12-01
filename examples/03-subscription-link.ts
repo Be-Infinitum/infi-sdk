@@ -7,7 +7,7 @@ step("Save the monthly subscription draft");
 const productKey = crypto.randomUUID();
 const saved = await infi.products.saveDraft({
   path: { draftKey: productKey },
-  body: { name: "Monthly club", description: "New content every month", pricingModel: "subscription", currency: "BRL", basePrice: "29.90", billingCycle: "monthly" },
+  body: { name: "Monthly club", description: "New content every month", pricingModel: "subscription", currency: "USD", basePrice: "29.90", billingCycle: "monthly" },
 });
 show("draftHash", saved.draftHash);
 
@@ -27,7 +27,7 @@ step("Editing the product after the preview invalidates the link hash (412)");
 const edited = await infi.products.saveDraft(
   {
     path: { draftKey: productKey },
-    body: { name: "Monthly club", description: "New content every month + community", pricingModel: "subscription", currency: "BRL", basePrice: "29.90", billingCycle: "monthly" },
+    body: { name: "Monthly club", description: "New content every month + community", pricingModel: "subscription", currency: "USD", basePrice: "29.90", billingCycle: "monthly" },
   },
   { ifMatch: saved.draftHash },
 );

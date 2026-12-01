@@ -7,7 +7,7 @@ step("Save the one-time product draft");
 const productKey = crypto.randomUUID();
 const saved = await infi.products.saveDraft({
   path: { draftKey: productKey },
-  body: { name: "1h mentoring", description: "One individual session", pricingModel: "one_time", currency: "BRL", basePrice: "150.00" },
+  body: { name: "1h mentoring", description: "One individual session", pricingModel: "one_time", currency: "USD", basePrice: "150.00" },
 });
 show("draftHash", saved.draftHash);
 

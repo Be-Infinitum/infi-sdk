@@ -7,7 +7,7 @@ step("Create a product and a customer");
 const draftKey = crypto.randomUUID();
 const draft = await infi.products.saveDraft({
   path: { draftKey },
-  body: { name: "Portal plan", pricingModel: "subscription", currency: "BRL", basePrice: "19.90", billingCycle: "monthly" },
+  body: { name: "Portal plan", pricingModel: "subscription", currency: "USD", basePrice: "19.90", billingCycle: "monthly" },
 });
 const product = await infi.products.publishDraft({ path: { draftKey } }, { ifMatch: draft.draftHash });
 const externalId = `user_${uniq()}`;

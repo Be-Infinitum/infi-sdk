@@ -8,7 +8,7 @@ step("Create a product and ~25 customers");
 const draftKey = crypto.randomUUID();
 const draft = await infi.products.saveDraft({
   path: { draftKey },
-  body: { name: "Reconciliation product", pricingModel: "subscription", currency: "BRL", basePrice: "10.00", billingCycle: "monthly" },
+  body: { name: "Reconciliation product", pricingModel: "subscription", currency: "USD", basePrice: "10.00", billingCycle: "monthly" },
 });
 const product = await infi.products.publishDraft({ path: { draftKey } }, { ifMatch: draft.draftHash });
 const s = uniq();

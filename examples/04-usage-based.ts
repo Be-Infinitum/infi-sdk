@@ -7,7 +7,7 @@ step("Create and publish the usage product (draft -> publish)");
 const draftKey = crypto.randomUUID();
 const draft = await infi.products.saveDraft({
   path: { draftKey },
-  body: { name: "Summaries API", pricingModel: "usage", currency: "BRL", usage: { unit: "request", unitAmount: "0.05", aggregation: "count" } },
+  body: { name: "Summaries API", pricingModel: "usage", currency: "USD", usage: { unit: "request", unitAmount: "0.05", aggregation: "count" } },
 });
 const product = await infi.products.publishDraft({ path: { draftKey } }, { ifMatch: draft.draftHash });
 const productKey = product.product.key ?? (() => { throw new Error("product has no key"); })();

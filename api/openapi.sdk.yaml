@@ -2417,6 +2417,23 @@ components:
       properties:
         value: {type: number}
         delta: {type: number}
+    FxCurrency:
+      type: string
+      enum: [USD, BRL, EUR, GBP]
+    FxRate:
+      type: object
+      required: [from, to, rate, asOf]
+      properties:
+        from: {$ref: "#/components/schemas/FxCurrency"}
+        to: {$ref: "#/components/schemas/FxCurrency"}
+        rate:
+          type: string
+          description: Units of `to` per 1 `from`, a decimal string with eight places.
+          example: "0.18740000"
+        asOf:
+          type: string
+          format: date-time
+          description: When the rate was read; a cached answer keeps its time for up to ten minutes.
     OverviewMetrics:
       type: object
       required: [revenue, mrr, arr, arpu, expansionRevenue, activeSubs, payingCustomers, tokensMetered, toolCalls, avgUsagePerAccount, nrr, churnRate, billingDisputes, daysToReconcile, chartData, activity]
@@ -2703,7 +2720,7 @@ components:
         name: {type: string, minLength: 2, maxLength: 255}
         description: {type: [string, "null"]}
         pricingModel: {type: string, enum: [one_time, subscription, usage]}
-        currency: {type: string, enum: [BRL]}
+        currency: {type: string, enum: [USD], default: USD, description: "Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd."}
         basePrice: {type: [string, "null"]}
         billingCycle: {type: [string, "null"], enum: [weekly, monthly, annual, null]}
         allowance:
@@ -2859,7 +2876,7 @@ components:
         pricingModel:
           type: string
           enum: [subscription, one_time, usage, prepaid]
-        currency: {type: string, example: BRL}
+        currency: {type: string, enum: [USD], default: USD, description: "Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd."}
         billingCycle:
           type: [string, "null"]
           enum: [weekly, monthly, annual, null]
@@ -5401,10 +5418,15 @@ components:
         country: {type: string}
     MorAgreement:
       type: object
-      required: [id, version, marginPercent, marginFixed, methodRates, termsDigest, termsText]
+      required: [id, version, marginPercent, marginFixed, methodRates, termsDigest, termsText, processorFeePassThrough]
       properties:
         id: {type: string, format: uuid}
         version: {type: integer}
+        processorFeePassThrough:
+          type: boolean
+          description: >
+            Stripe's real fee on each sale is the seller's, beside Infi's margin (ADR 0087): taken off what the sale owes once Stripe reports it, as is the payout provider's sending fee.
+
         methodRates:
           type: array
           description: >
@@ -5602,137 +5624,6 @@ components:
           type: array
           description: Balance currencies it can be the default of once verified.
           items: {type: string, enum: [BRL, USD, EUR, GBP]}
-    PlatformRisk:
-      type: object
-      required: [windowDays, sales, disputes, rate, threshold, alert]
-      properties:
-        windowDays: {type: integer, example: 30}
-        sales: {type: integer}
-        disputes: {type: integer}
-        rate: {type: number, example: 0.0123}
-        threshold: {type: number, example: 0.0065}
-        alert: {type: boolean}
-    CreatorHealthList:
-      type: object
-      required: [platform, items]
-      properties:
-        platform: {$ref: "#/components/schemas/PlatformRisk"}
-        items:
-          type: array
-          items: {$ref: "#/components/schemas/CreatorHealthSummary"}
-    CreatorHealthSummary:
-      type: object
-      required: [tenantId, name, slug, score, metrics, debt, reserve, heldPayouts]
-      properties:
-        tenantId: {type: string, format: uuid}
-        name: {type: string}
-        slug: {type: string}
-        score:
-          type: object
-          required: [level, tier, reasons, override]
-          properties:
-            level: {type: string, enum: [green, yellow, red]}
-            tier: {type: string, enum: [new, green, yellow, red]}
-            reasons:
-              type: array
-              description: Every rule that fired, with the value and the threshold it crossed.
-              items:
-                type: object
-                required: [code, level, value, threshold]
-                properties:
-                  code: {type: string, example: dispute_rate}
-                  level: {type: string, enum: [yellow, red]}
-                  value: {type: number}
-                  threshold: {type: number}
-            override:
-              type: object
-              nullable: true
-              required: [tier, reason, by, at]
-              properties:
-                tier: {type: string, enum: [new, green, yellow, red]}
-                reason: {type: string}
-                by: {type: string, format: uuid}
-                at: {type: string, format: date-time}
-        metrics:
-          type: object
-          required: [windowDays, sales, volume, refunds, disputes, disputesWon, disputesLost, fraudWarnings, disputeRate, refundRate, winRate, firstSaleAt]
-          properties:
-            windowDays: {type: integer, example: 90}
-            sales: {type: integer}
-            volume:
-              type: array
-              items:
-                type: object
-                required: [currency, sales, amount]
-                properties:
-                  currency: {type: string}
-                  sales: {type: integer}
-                  amount: {type: string}
-            refunds: {type: integer}
-            disputes: {type: integer}
-            disputesWon: {type: integer}
-            disputesLost: {type: integer}
-            fraudWarnings: {type: integer}
-            disputeRate: {type: number}
-            refundRate: {type: number}
-            winRate: {type: number, nullable: true, description: "Won over decided disputes, null with none decided."}
-            firstSaleAt: {type: string, format: date-time, nullable: true}
-        debt:
-          type: array
-          description: What the creator owes the UK Ltd per currency; negative when the UK Ltd owes it.
-          items:
-            type: object
-            required: [currency, amount]
-            properties:
-              currency: {type: string}
-              amount: {type: string}
-        reserve:
-          type: array
-          items:
-            type: object
-            required: [currency, held]
-            properties:
-              currency: {type: string}
-              held: {type: string}
-        heldPayouts: {type: integer}
-    CreatorHealthDetail:
-      allOf:
-        - $ref: "#/components/schemas/CreatorHealthSummary"
-        - type: object
-          required: [ageDays, admission, identityCheck, reserveReleases, heldPayoutRows, pendingProducts]
-          properties:
-            ageDays: {type: integer}
-            admission: {type: string, nullable: true}
-            identityCheck: {type: string, nullable: true}
-            reserveReleases:
-              type: array
-              items:
-                type: object
-                required: [currency, amount, releaseOn]
-                properties:
-                  currency: {type: string}
-                  amount: {type: string}
-                  releaseOn: {type: string, format: date-time}
-            heldPayoutRows:
-              type: array
-              items:
-                type: object
-                required: [payoutId, cycle, currency, amount, holdReason, createdAt]
-                properties:
-                  payoutId: {type: string, format: uuid}
-                  cycle: {type: string}
-                  currency: {type: string}
-                  amount: {type: string}
-                  holdReason: {type: string, example: creator_red}
-                  createdAt: {type: string, format: date-time}
-            pendingProducts:
-              type: array
-              items:
-                type: object
-                required: [productId, name]
-                properties:
-                  productId: {type: string, format: uuid}
-                  name: {type: string}
     AccountReserves:
       type: object
       description: >-
@@ -5841,9 +5732,17 @@ components:
         networkFee: {type: string, nullable: true, example: "0.30", description: "The network's fee in paidCurrency, frozen at the send."}
     MorSaleSplit:
       type: object
-      required: [currency, sale, margin, commission, consideration, held]
+      required: [currency, sale, margin, commission, consideration, held, processorFeePassThrough, processorFee]
       properties:
         currency: {type: string}
+        processorFeePassThrough:
+          type: boolean
+          description: The seller bears Stripe's real fee on this sale (ADR 0087).
+        processorFee:
+          type: [string, "null"]
+          description: >
+            Stripe's fee on the sale in its currency, taken off `consideration` when passed through; null until Stripe reports it.
+
         sale: {type: string, description: Charged total without tax.}
         margin: {type: string, description: "Infi's margin."}
         commission: {type: string, description: "What the sale's affiliate earned, out of what the Account is owed; 0.00 without one."}
@@ -5876,11 +5775,10 @@ components:
           description: The hosted link; only on start, never stored.
     AccountReferrals:
       type: object
-      required: [code, canRefer, refereePercent, referrerPercent, months, rewardDelayDays, refereeCount, earningCount, referees, rewards, totals]
+      required: [code, canRefer, referrerPercent, months, rewardDelayDays, refereeCount, earningCount, referees, rewards, totals]
       properties:
         code: {type: string, example: "ana-cursos"}
         canRefer: {type: boolean, description: "Only an approved Account's code works."}
-        refereePercent: {type: string, example: "6"}
         referrerPercent: {type: string, example: "20"}
         months: {type: integer, example: 12}
         rewardDelayDays: {type: integer, example: 90}
@@ -5959,56 +5857,6 @@ components:
         conditions:
           type: array
           items: {$ref: "#/components/schemas/MorFeeCondition"}
-    MorStaffFeeCondition:
-      allOf:
-        - $ref: "#/components/schemas/MorFeeCondition"
-        - type: object
-          required: [grantedBy, revokedBy, revokeReason]
-          properties:
-            grantedBy: {type: string}
-            revokedBy: {type: [string, "null"]}
-            revokeReason: {type: [string, "null"]}
-    MorStaffFees:
-      type: object
-      required: [agreementVersion, marginPercent, marginFixed, methodRates, conditions]
-      properties:
-        agreementVersion: {type: [integer, "null"]}
-        marginPercent: {type: [string, "null"]}
-        marginFixed:
-          type: object
-          additionalProperties: {type: string}
-        methodRates:
-          type: array
-          items: {$ref: "#/components/schemas/MorMethodRate"}
-        conditions:
-          type: array
-          items: {$ref: "#/components/schemas/MorStaffFeeCondition"}
-    MorFeeConditionInput:
-      type: object
-      required: [paymentMethod, marginPercent, endsAt, reason]
-      properties:
-        paymentMethod:
-          type: string
-          enum: ["", card, bank_transfer, crypto, pix, boleto]
-          description: Empty covers every method.
-        marginPercent: {type: string, example: "4"}
-        marginFixed: {type: [string, "null"], example: "0.50"}
-        startsAt: {type: [string, "null"], format: date-time}
-        endsAt: {type: string, format: date-time}
-        reason: {type: string, minLength: 1}
-    MorMarginOffer:
-      type: object
-      required: [reason, marginPercent, startsAt, endsAt, active, grantedBy, revokedAt, revokedBy, revokeReason]
-      properties:
-        reason: {type: string, enum: [referral, launch_2027]}
-        marginPercent: {type: string, example: "6.0000"}
-        startsAt: {type: string, format: date-time}
-        endsAt: {type: string, format: date-time}
-        active: {type: boolean}
-        grantedBy: {type: string}
-        revokedAt: {type: [string, "null"], format: date-time}
-        revokedBy: {type: [string, "null"]}
-        revokeReason: {type: [string, "null"]}
     MorAdmissionView:
       type: object
       required: [seller, agreement, admission, policy, eligibility, registration, kyc, marginOffer]
@@ -6119,80 +5967,6 @@ components:
               underTrust: {type: boolean}
               reason: {type: [string, "null"]}
               decidedAt: {type: [string, "null"], format: date-time}
-    ProductReviewQueue:
-      type: object
-      required: [required, items]
-      properties:
-        required: {type: boolean}
-        items:
-          type: array
-          items: {$ref: "#/components/schemas/ProductReviewQueueItem"}
-    ProductReviewQueueItem:
-      type: object
-      required: [tenantId, tenantName, tenantSlug, admissionStatus, productId, name, description, category, digest, price, currency, pageUrl, underTrust, previous, history, updatedAt]
-      properties:
-        tenantId: {type: string, format: uuid}
-        tenantName: {type: string}
-        tenantSlug: {type: string}
-        admissionStatus: {type: string}
-        productId: {type: string, format: uuid}
-        name: {type: string}
-        description: {type: string}
-        category: {type: string, description: Tax category in force; empty when none was set.}
-        digest: {type: string}
-        price: {type: [string, "null"]}
-        currency: {type: string}
-        pageUrl: {type: string}
-        underTrust: {type: boolean}
-        previous:
-          oneOf:
-            - type: object
-              required: [decision, reason, name, description, category, at]
-              properties:
-                decision: {type: string, enum: [approved, rejected, changes_requested]}
-                reason: {type: [string, "null"]}
-                name: {type: string}
-                description: {type: string}
-                category: {type: string}
-                at: {type: string, format: date-time}
-            - type: "null"
-        history:
-          type: object
-          required: [sales, refunds, disputes, approvedProducts, rejections]
-          properties:
-            sales: {type: integer}
-            refunds: {type: integer}
-            disputes: {type: integer}
-            approvedProducts: {type: integer}
-            rejections: {type: integer}
-        updatedAt: {type: string, format: date-time}
-    ProductReviewDecisionInput:
-      type: object
-      required: [decision, digest]
-      properties:
-        decision: {type: string, enum: [approved, rejected, changes_requested]}
-        reason: {type: string}
-        digest: {type: string}
-    ProductReviewDecision:
-      type: object
-      required: [productId, decision, reason, decidedBy, at]
-      properties:
-        productId: {type: string, format: uuid}
-        decision: {type: string, enum: [approved, rejected, changes_requested]}
-        reason: {type: [string, "null"]}
-        decidedBy: {type: string}
-        at: {type: string, format: date-time}
-    MorDecisionInput:
-      type: object
-      properties:
-        reason: {type: string, description: Required to reject; optional note on approve.}
-    MorDecision:
-      type: object
-      required: [tenantId, status, decisionReason]
-      properties:
-        tenantId: {type: string, format: uuid}
-        status: {type: string, enum: [approved, rejected]}
-        decisionReason: {type: [string, "null"]}
     AccountClosure:
       type: object
       required: [state, reopenable]
@@ -6695,11 +6469,6 @@ components:
         createdAt: {type: string, format: date-time}
         lastMessageAt: {type: string, format: date-time}
         resolvedAt: {type: string, format: date-time}
-    DiscoverStaffAction:
-      type: object
-      required: [reason]
-      properties:
-        reason: {type: string}
     DiscoverProfile:
       type: object
       required: [status, eligible, category, description, products]
