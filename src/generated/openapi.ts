@@ -892,8 +892,6 @@ export interface components {
             months: number;
             /** @description Every Account referred; referees lists the newest. */
             refereeCount: number;
-            /** @example 6 */
-            refereePercent: string;
             referees: {
                 /** Format: date-time */
                 approvedAt: string | null;
@@ -1965,8 +1963,12 @@ export interface components {
             basePrice?: string | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
-            /** @example BRL */
-            currency?: string;
+            /**
+             * @description Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.
+             * @default USD
+             * @enum {string}
+             */
+            currency: "USD";
             description?: string | null;
             /** @description Absent leaves the FAQ; an empty list clears it. */
             faq?: components["schemas"]["ProductFAQ"][];
@@ -1993,98 +1995,6 @@ export interface components {
         CreatedWebhookEndpoint: components["schemas"]["WebhookEndpoint"] & {
             /** @description HMAC signing secret, returned only once at creation. */
             secret?: string;
-        };
-        CreatorHealthDetail: components["schemas"]["CreatorHealthSummary"] & {
-            admission: string | null;
-            ageDays: number;
-            heldPayoutRows: {
-                amount: string;
-                /** Format: date-time */
-                createdAt: string;
-                currency: string;
-                cycle: string;
-                /** @example creator_red */
-                holdReason: string;
-                /** Format: uuid */
-                payoutId: string;
-            }[];
-            identityCheck: string | null;
-            pendingProducts: {
-                name: string;
-                /** Format: uuid */
-                productId: string;
-            }[];
-            reserveReleases: {
-                amount: string;
-                currency: string;
-                /** Format: date-time */
-                releaseOn: string;
-            }[];
-        };
-        CreatorHealthList: {
-            items: components["schemas"]["CreatorHealthSummary"][];
-            platform: components["schemas"]["PlatformRisk"];
-        };
-        CreatorHealthSummary: {
-            /** @description What the creator owes the UK Ltd per currency; negative when the UK Ltd owes it. */
-            debt: {
-                amount: string;
-                currency: string;
-            }[];
-            heldPayouts: number;
-            metrics: {
-                disputeRate: number;
-                disputes: number;
-                disputesLost: number;
-                disputesWon: number;
-                /** Format: date-time */
-                firstSaleAt: string | null;
-                fraudWarnings: number;
-                refundRate: number;
-                refunds: number;
-                sales: number;
-                volume: {
-                    amount: string;
-                    currency: string;
-                    sales: number;
-                }[];
-                /** @description Won over decided disputes, null with none decided. */
-                winRate: number | null;
-                /** @example 90 */
-                windowDays: number;
-            };
-            name: string;
-            reserve: {
-                currency: string;
-                held: string;
-            }[];
-            score: {
-                /** @enum {string} */
-                level: "green" | "yellow" | "red";
-                override: {
-                    /** Format: date-time */
-                    at: string;
-                    /** Format: uuid */
-                    by: string;
-                    reason: string;
-                    /** @enum {string} */
-                    tier: "new" | "green" | "yellow" | "red";
-                } | null;
-                /** @description Every rule that fired, with the value and the threshold it crossed. */
-                reasons: {
-                    /** @example dispute_rate */
-                    code: string;
-                    /** @enum {string} */
-                    level: "yellow" | "red";
-                    threshold: number;
-                    value: number;
-                }[];
-                /** @enum {string} */
-                tier: "new" | "green" | "yellow" | "red";
-            };
-            slug: string;
-            /** Format: uuid */
-            tenantId: string;
         };
         CreditNote: {
             /** @description What was credited */
@@ -2329,9 +2239,6 @@ export interface components {
             /** @enum {string} */
             status: "off" | "listed" | "removed";
         };
-        DiscoverStaffAction: {
-            reason: string;
-        };
         /** @description The standard error body for anything a handler raises. Flat — there is no `error` wrapper — and the correlation id is `tracer_id`, not `request_id`. */
         Error: {
             error_code: components["schemas"]["ErrorCode"];
@@ -2438,6 +2345,22 @@ export interface components {
             send?: boolean;
             /** Format: date-time */
             to: string;
+        };
+        /** @enum {string} */
+        FxCurrency: "USD" | "BRL" | "EUR" | "GBP";
+        FxRate: {
+            /**
+             * Format: date-time
+             * @description When the rate was read; a cached answer keeps its time for up to ten minutes.
+             */
+            asOf: string;
+            from: components["schemas"]["FxCurrency"];
+            /**
+             * @description Units of `to` per 1 `from`, a decimal string with eight places.
+             * @example 0.18740000
+             */
+            rate: string;
+            to: components["schemas"]["FxCurrency"];
         };
         HostedSite: {
             deploy?: components["schemas"]["HostedSiteDeploy"];
@@ -3032,6 +2955,8 @@ export interface components {
             marginPercent: string | null;
             /** @description The rate per payment method (ADR 0084): a method listed pays its own percentage plus fixed amount; one not listed pays `marginPercent` plus `marginFixed`. */
             methodRates: components["schemas"]["MorMethodRate"][];
+            /** @description Stripe's real fee on each sale is the seller's, beside Infi's margin (ADR 0087): taken off what the sale owes once Stripe reports it, as is the payout provider's sending fee. */
+            processorFeePassThrough: boolean;
             termsDigest: string;
             /** @description The terms the digest identifies (Markdown), when the repository holds that text (2026-10-17: the rolling reserve of ADR 0027 and the dispute fee at cost of ADR 0020). Null for a revision whose text is not held. */
             termsText: string | null;
@@ -3042,17 +2967,6 @@ export interface components {
             country: string;
             legalName: string;
             taxId: string;
-        };
-        MorDecision: {
-            decisionReason: string | null;
-            /** @enum {string} */
-            status: "approved" | "rejected";
-            /** Format: uuid */
-            tenantId: string;
-        };
-        MorDecisionInput: {
-            /** @description Required to reject; optional note on approve. */
-            reason?: string;
         };
         MorEligibility: {
             answers: components["schemas"]["MorEligibilityAnswers"] | null;
@@ -3100,41 +3014,9 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
         };
-        MorFeeConditionInput: {
-            /** Format: date-time */
-            endsAt: string;
-            /** @example 0.50 */
-            marginFixed?: string | null;
-            /** @example 4 */
-            marginPercent: string;
-            /**
-             * @description Empty covers every method.
-             * @enum {string}
-             */
-            paymentMethod: "" | "card" | "bank_transfer" | "crypto" | "pix" | "boleto";
-            reason: string;
-            /** Format: date-time */
-            startsAt?: string | null;
-        };
         MorFees: {
             agreement: components["schemas"]["MorAgreement"] | null;
             conditions: components["schemas"]["MorFeeCondition"][];
-        };
-        MorMarginOffer: {
-            active: boolean;
-            /** Format: date-time */
-            endsAt: string;
-            grantedBy: string;
-            /** @example 6.0000 */
-            marginPercent: string;
-            /** @enum {string} */
-            reason: "referral" | "launch_2027";
-            revokeReason: string | null;
-            /** Format: date-time */
-            revokedAt: string | null;
-            revokedBy: string | null;
-            /** Format: date-time */
-            startsAt: string;
         };
         MorMethodRate: {
             currency: string;
@@ -3201,26 +3083,16 @@ export interface components {
             margin: string;
             /** @description The percentage the sale was booked at (ADR 0084). */
             marginPercent?: string | null;
+            /** @description Stripe's fee on the sale in its currency, taken off `consideration` when passed through; null until Stripe reports it. */
+            processorFee: string | null;
+            /** @description The seller bears Stripe's real fee on this sale (ADR 0087). */
+            processorFeePassThrough: boolean;
             /** @description Charged total without tax. */
             sale: string;
         };
         MorSeller: {
             country: string;
             name: string;
-        };
-        MorStaffFeeCondition: components["schemas"]["MorFeeCondition"] & {
-            grantedBy: string;
-            revokeReason: string | null;
-            revokedBy: string | null;
-        };
-        MorStaffFees: {
-            agreementVersion: number | null;
-            conditions: components["schemas"]["MorStaffFeeCondition"][];
-            marginFixed: {
-                [key: string]: string;
-            };
-            marginPercent: string | null;
-            methodRates: components["schemas"]["MorMethodRate"][];
         };
         /** @description 404 body — Error plus the `resource` the lookup was for. */
         NotFoundError: {
@@ -3695,17 +3567,6 @@ export interface components {
             scale: unknown;
             /** @enum {string} */
             type: "boolean" | "limit";
-        };
-        PlatformRisk: {
-            alert: boolean;
-            disputes: number;
-            /** @example 0.0123 */
-            rate: number;
-            sales: number;
-            /** @example 0.0065 */
-            threshold: number;
-            /** @example 30 */
-            windowDays: number;
         };
         PortalBalance: {
             /** @description Decimal. */
@@ -4214,63 +4075,6 @@ export interface components {
             /** @enum {string} */
             pricingModel: "one_time" | "subscription" | "usage";
             usage?: components["schemas"]["ProductOfferUsage"] | null;
-        };
-        ProductReviewDecision: {
-            /** Format: date-time */
-            at: string;
-            decidedBy: string;
-            /** @enum {string} */
-            decision: "approved" | "rejected" | "changes_requested";
-            /** Format: uuid */
-            productId: string;
-            reason: string | null;
-        };
-        ProductReviewDecisionInput: {
-            /** @enum {string} */
-            decision: "approved" | "rejected" | "changes_requested";
-            digest: string;
-            reason?: string;
-        };
-        ProductReviewQueue: {
-            items: components["schemas"]["ProductReviewQueueItem"][];
-            required: boolean;
-        };
-        ProductReviewQueueItem: {
-            admissionStatus: string;
-            /** @description Tax category in force; empty when none was set. */
-            category: string;
-            currency: string;
-            description: string;
-            digest: string;
-            history: {
-                approvedProducts: number;
-                disputes: number;
-                refunds: number;
-                rejections: number;
-                sales: number;
-            };
-            name: string;
-            pageUrl: string;
-            previous: {
-                /** Format: date-time */
-                at: string;
-                category: string;
-                /** @enum {string} */
-                decision: "approved" | "rejected" | "changes_requested";
-                description: string;
-                name: string;
-                reason: string | null;
-            } | null;
-            price: string | null;
-            /** Format: uuid */
-            productId: string;
-            /** Format: uuid */
-            tenantId: string;
-            tenantName: string;
-            tenantSlug: string;
-            underTrust: boolean;
-            /** Format: date-time */
-            updatedAt: string;
         };
         ProductReviewStandings: {
             products: {

@@ -1358,10 +1358,6 @@
             "description": "Every Account referred; referees lists the newest.",
             "type": "integer"
           },
-          "refereePercent": {
-            "example": "6",
-            "type": "string"
-          },
           "referees": {
             "items": {
               "properties": {
@@ -1496,7 +1492,6 @@
         "required": [
           "code",
           "canRefer",
-          "refereePercent",
           "referrerPercent",
           "months",
           "rewardDelayDays",
@@ -4710,7 +4705,11 @@
             ]
           },
           "currency": {
-            "example": "BRL",
+            "default": "USD",
+            "description": "Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.",
+            "enum": [
+              "USD"
+            ],
             "type": "string"
           },
           "description": {
@@ -4820,370 +4819,6 @@
             "type": "object"
           }
         ]
-      },
-      "CreatorHealthDetail": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/CreatorHealthSummary"
-          },
-          {
-            "properties": {
-              "admission": {
-                "nullable": true,
-                "type": "string"
-              },
-              "ageDays": {
-                "type": "integer"
-              },
-              "heldPayoutRows": {
-                "items": {
-                  "properties": {
-                    "amount": {
-                      "type": "string"
-                    },
-                    "createdAt": {
-                      "format": "date-time",
-                      "type": "string"
-                    },
-                    "currency": {
-                      "type": "string"
-                    },
-                    "cycle": {
-                      "type": "string"
-                    },
-                    "holdReason": {
-                      "example": "creator_red",
-                      "type": "string"
-                    },
-                    "payoutId": {
-                      "format": "uuid",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "payoutId",
-                    "cycle",
-                    "currency",
-                    "amount",
-                    "holdReason",
-                    "createdAt"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "identityCheck": {
-                "nullable": true,
-                "type": "string"
-              },
-              "pendingProducts": {
-                "items": {
-                  "properties": {
-                    "name": {
-                      "type": "string"
-                    },
-                    "productId": {
-                      "format": "uuid",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "productId",
-                    "name"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "reserveReleases": {
-                "items": {
-                  "properties": {
-                    "amount": {
-                      "type": "string"
-                    },
-                    "currency": {
-                      "type": "string"
-                    },
-                    "releaseOn": {
-                      "format": "date-time",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "currency",
-                    "amount",
-                    "releaseOn"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "ageDays",
-              "admission",
-              "identityCheck",
-              "reserveReleases",
-              "heldPayoutRows",
-              "pendingProducts"
-            ],
-            "type": "object"
-          }
-        ]
-      },
-      "CreatorHealthList": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/CreatorHealthSummary"
-            },
-            "type": "array"
-          },
-          "platform": {
-            "$ref": "#/components/schemas/PlatformRisk"
-          }
-        },
-        "required": [
-          "platform",
-          "items"
-        ],
-        "type": "object"
-      },
-      "CreatorHealthSummary": {
-        "properties": {
-          "debt": {
-            "description": "What the creator owes the UK Ltd per currency; negative when the UK Ltd owes it.",
-            "items": {
-              "properties": {
-                "amount": {
-                  "type": "string"
-                },
-                "currency": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "currency",
-                "amount"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "heldPayouts": {
-            "type": "integer"
-          },
-          "metrics": {
-            "properties": {
-              "disputeRate": {
-                "type": "number"
-              },
-              "disputes": {
-                "type": "integer"
-              },
-              "disputesLost": {
-                "type": "integer"
-              },
-              "disputesWon": {
-                "type": "integer"
-              },
-              "firstSaleAt": {
-                "format": "date-time",
-                "nullable": true,
-                "type": "string"
-              },
-              "fraudWarnings": {
-                "type": "integer"
-              },
-              "refundRate": {
-                "type": "number"
-              },
-              "refunds": {
-                "type": "integer"
-              },
-              "sales": {
-                "type": "integer"
-              },
-              "volume": {
-                "items": {
-                  "properties": {
-                    "amount": {
-                      "type": "string"
-                    },
-                    "currency": {
-                      "type": "string"
-                    },
-                    "sales": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "currency",
-                    "sales",
-                    "amount"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "winRate": {
-                "description": "Won over decided disputes, null with none decided.",
-                "nullable": true,
-                "type": "number"
-              },
-              "windowDays": {
-                "example": 90,
-                "type": "integer"
-              }
-            },
-            "required": [
-              "windowDays",
-              "sales",
-              "volume",
-              "refunds",
-              "disputes",
-              "disputesWon",
-              "disputesLost",
-              "fraudWarnings",
-              "disputeRate",
-              "refundRate",
-              "winRate",
-              "firstSaleAt"
-            ],
-            "type": "object"
-          },
-          "name": {
-            "type": "string"
-          },
-          "reserve": {
-            "items": {
-              "properties": {
-                "currency": {
-                  "type": "string"
-                },
-                "held": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "currency",
-                "held"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "score": {
-            "properties": {
-              "level": {
-                "enum": [
-                  "green",
-                  "yellow",
-                  "red"
-                ],
-                "type": "string"
-              },
-              "override": {
-                "nullable": true,
-                "properties": {
-                  "at": {
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  "by": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "reason": {
-                    "type": "string"
-                  },
-                  "tier": {
-                    "enum": [
-                      "new",
-                      "green",
-                      "yellow",
-                      "red"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "tier",
-                  "reason",
-                  "by",
-                  "at"
-                ],
-                "type": "object"
-              },
-              "reasons": {
-                "description": "Every rule that fired, with the value and the threshold it crossed.",
-                "items": {
-                  "properties": {
-                    "code": {
-                      "example": "dispute_rate",
-                      "type": "string"
-                    },
-                    "level": {
-                      "enum": [
-                        "yellow",
-                        "red"
-                      ],
-                      "type": "string"
-                    },
-                    "threshold": {
-                      "type": "number"
-                    },
-                    "value": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "level",
-                    "value",
-                    "threshold"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "tier": {
-                "enum": [
-                  "new",
-                  "green",
-                  "yellow",
-                  "red"
-                ],
-                "type": "string"
-              }
-            },
-            "required": [
-              "level",
-              "tier",
-              "reasons",
-              "override"
-            ],
-            "type": "object"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "tenantId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tenantId",
-          "name",
-          "slug",
-          "score",
-          "metrics",
-          "debt",
-          "reserve",
-          "heldPayouts"
-        ],
-        "type": "object"
       },
       "CreditNote": {
         "properties": {
@@ -5971,17 +5606,6 @@
         ],
         "type": "object"
       },
-      "DiscoverStaffAction": {
-        "properties": {
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "type": "object"
-      },
       "Error": {
         "description": "The standard error body for anything a handler raises. Flat — there is no `error` wrapper — and the correlation id is `tracer_id`, not `request_id`.\n",
         "properties": {
@@ -6313,6 +5937,42 @@
           "customerId",
           "from",
           "to"
+        ],
+        "type": "object"
+      },
+      "FxCurrency": {
+        "enum": [
+          "USD",
+          "BRL",
+          "EUR",
+          "GBP"
+        ],
+        "type": "string"
+      },
+      "FxRate": {
+        "properties": {
+          "asOf": {
+            "description": "When the rate was read; a cached answer keeps its time for up to ten minutes.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/components/schemas/FxCurrency"
+          },
+          "rate": {
+            "description": "Units of `to` per 1 `from`, a decimal string with eight places.",
+            "example": "0.18740000",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/FxCurrency"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "rate",
+          "asOf"
         ],
         "type": "object"
       },
@@ -8226,6 +7886,10 @@
             },
             "type": "array"
           },
+          "processorFeePassThrough": {
+            "description": "Stripe's real fee on each sale is the seller's, beside Infi's margin (ADR 0087): taken off what the sale owes once Stripe reports it, as is the payout provider's sending fee.\n",
+            "type": "boolean"
+          },
           "termsDigest": {
             "type": "string"
           },
@@ -8247,7 +7911,8 @@
           "marginFixed",
           "methodRates",
           "termsDigest",
-          "termsText"
+          "termsText",
+          "processorFeePassThrough"
         ],
         "type": "object"
       },
@@ -8269,42 +7934,6 @@
           "country",
           "taxId"
         ],
-        "type": "object"
-      },
-      "MorDecision": {
-        "properties": {
-          "decisionReason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "enum": [
-              "approved",
-              "rejected"
-            ],
-            "type": "string"
-          },
-          "tenantId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tenantId",
-          "status",
-          "decisionReason"
-        ],
-        "type": "object"
-      },
-      "MorDecisionInput": {
-        "properties": {
-          "reason": {
-            "description": "Required to reject; optional note on approve.",
-            "type": "string"
-          }
-        },
         "type": "object"
       },
       "MorEligibility": {
@@ -8487,55 +8116,6 @@
         ],
         "type": "object"
       },
-      "MorFeeConditionInput": {
-        "properties": {
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "marginFixed": {
-            "example": "0.50",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "marginPercent": {
-            "example": "4",
-            "type": "string"
-          },
-          "paymentMethod": {
-            "description": "Empty covers every method.",
-            "enum": [
-              "",
-              "card",
-              "bank_transfer",
-              "crypto",
-              "pix",
-              "boleto"
-            ],
-            "type": "string"
-          },
-          "reason": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "paymentMethod",
-          "marginPercent",
-          "endsAt",
-          "reason"
-        ],
-        "type": "object"
-      },
       "MorFees": {
         "properties": {
           "agreement": {
@@ -8558,66 +8138,6 @@
         "required": [
           "agreement",
           "conditions"
-        ],
-        "type": "object"
-      },
-      "MorMarginOffer": {
-        "properties": {
-          "active": {
-            "type": "boolean"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "grantedBy": {
-            "type": "string"
-          },
-          "marginPercent": {
-            "example": "6.0000",
-            "type": "string"
-          },
-          "reason": {
-            "enum": [
-              "referral",
-              "launch_2027"
-            ],
-            "type": "string"
-          },
-          "revokeReason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "revokedAt": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "revokedBy": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason",
-          "marginPercent",
-          "startsAt",
-          "endsAt",
-          "active",
-          "grantedBy",
-          "revokedAt",
-          "revokedBy",
-          "revokeReason"
         ],
         "type": "object"
       },
@@ -8815,6 +8335,17 @@
               "null"
             ]
           },
+          "processorFee": {
+            "description": "Stripe's fee on the sale in its currency, taken off `consideration` when passed through; null until Stripe reports it.\n",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "processorFeePassThrough": {
+            "description": "The seller bears Stripe's real fee on this sale (ADR 0087).",
+            "type": "boolean"
+          },
           "sale": {
             "description": "Charged total without tax.",
             "type": "string"
@@ -8826,7 +8357,9 @@
           "margin",
           "commission",
           "consideration",
-          "held"
+          "held",
+          "processorFeePassThrough",
+          "processorFee"
         ],
         "type": "object"
       },
@@ -8842,80 +8375,6 @@
         "required": [
           "name",
           "country"
-        ],
-        "type": "object"
-      },
-      "MorStaffFeeCondition": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/MorFeeCondition"
-          },
-          {
-            "properties": {
-              "grantedBy": {
-                "type": "string"
-              },
-              "revokeReason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "revokedBy": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "grantedBy",
-              "revokedBy",
-              "revokeReason"
-            ],
-            "type": "object"
-          }
-        ]
-      },
-      "MorStaffFees": {
-        "properties": {
-          "agreementVersion": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "conditions": {
-            "items": {
-              "$ref": "#/components/schemas/MorStaffFeeCondition"
-            },
-            "type": "array"
-          },
-          "marginFixed": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "marginPercent": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "methodRates": {
-            "items": {
-              "$ref": "#/components/schemas/MorMethodRate"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "agreementVersion",
-          "marginPercent",
-          "marginFixed",
-          "methodRates",
-          "conditions"
         ],
         "type": "object"
       },
@@ -10439,40 +9898,6 @@
           "free",
           "scale",
           "action"
-        ],
-        "type": "object"
-      },
-      "PlatformRisk": {
-        "properties": {
-          "alert": {
-            "type": "boolean"
-          },
-          "disputes": {
-            "type": "integer"
-          },
-          "rate": {
-            "example": 0.0123,
-            "type": "number"
-          },
-          "sales": {
-            "type": "integer"
-          },
-          "threshold": {
-            "example": 0.0065,
-            "type": "number"
-          },
-          "windowDays": {
-            "example": 30,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "windowDays",
-          "sales",
-          "disputes",
-          "rate",
-          "threshold",
-          "alert"
         ],
         "type": "object"
       },
@@ -12086,230 +11511,6 @@
           "name",
           "pricingModel",
           "currency"
-        ],
-        "type": "object"
-      },
-      "ProductReviewDecision": {
-        "properties": {
-          "at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "decidedBy": {
-            "type": "string"
-          },
-          "decision": {
-            "enum": [
-              "approved",
-              "rejected",
-              "changes_requested"
-            ],
-            "type": "string"
-          },
-          "productId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "reason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "productId",
-          "decision",
-          "reason",
-          "decidedBy",
-          "at"
-        ],
-        "type": "object"
-      },
-      "ProductReviewDecisionInput": {
-        "properties": {
-          "decision": {
-            "enum": [
-              "approved",
-              "rejected",
-              "changes_requested"
-            ],
-            "type": "string"
-          },
-          "digest": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "decision",
-          "digest"
-        ],
-        "type": "object"
-      },
-      "ProductReviewQueue": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ProductReviewQueueItem"
-            },
-            "type": "array"
-          },
-          "required": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "required",
-          "items"
-        ],
-        "type": "object"
-      },
-      "ProductReviewQueueItem": {
-        "properties": {
-          "admissionStatus": {
-            "type": "string"
-          },
-          "category": {
-            "description": "Tax category in force; empty when none was set.",
-            "type": "string"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "digest": {
-            "type": "string"
-          },
-          "history": {
-            "properties": {
-              "approvedProducts": {
-                "type": "integer"
-              },
-              "disputes": {
-                "type": "integer"
-              },
-              "refunds": {
-                "type": "integer"
-              },
-              "rejections": {
-                "type": "integer"
-              },
-              "sales": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "sales",
-              "refunds",
-              "disputes",
-              "approvedProducts",
-              "rejections"
-            ],
-            "type": "object"
-          },
-          "name": {
-            "type": "string"
-          },
-          "pageUrl": {
-            "type": "string"
-          },
-          "previous": {
-            "oneOf": [
-              {
-                "properties": {
-                  "at": {
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  "category": {
-                    "type": "string"
-                  },
-                  "decision": {
-                    "enum": [
-                      "approved",
-                      "rejected",
-                      "changes_requested"
-                    ],
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "reason": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "decision",
-                  "reason",
-                  "name",
-                  "description",
-                  "category",
-                  "at"
-                ],
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "price": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "productId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "tenantId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "tenantName": {
-            "type": "string"
-          },
-          "tenantSlug": {
-            "type": "string"
-          },
-          "underTrust": {
-            "type": "boolean"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tenantId",
-          "tenantName",
-          "tenantSlug",
-          "admissionStatus",
-          "productId",
-          "name",
-          "description",
-          "category",
-          "digest",
-          "price",
-          "currency",
-          "pageUrl",
-          "underTrust",
-          "previous",
-          "history",
-          "updatedAt"
         ],
         "type": "object"
       },
