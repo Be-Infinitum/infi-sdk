@@ -2454,30 +2454,6 @@ components:
               action: {type: string}
               source: {type: string}
               time: {type: string}
-    AgentSignupChallenge:
-      type: object
-      required: [challengeId, expiresAt, deliveryStatus]
-      properties:
-        challengeId: {type: string, format: uuid}
-        expiresAt: {type: string, format: date-time}
-        deliveryStatus: {type: string, enum: [unknown, sent]}
-    AgentSignupAccount:
-      type: object
-      required: [tenantId, tenantSlug, accountName, productId, apiKeySecret, publishableKey, dashboardUrl]
-      properties:
-        tenantId: {type: string}
-        tenantSlug: {type: string}
-        accountName: {type: string}
-        productId: {type: string}
-        apiKeySecret: {type: string, description: Test secret returned once. Store in server secrets.}
-        publishableKey: {type: string}
-        dashboardUrl: {type: string, format: uri}
-        intent: {type: string, enum: [one-time, crm, usage-saas, prepaid-ai-chat]}
-        paymentLinkUrl: {type: string, format: uri}
-        amount: {type: string}
-        currency: {type: string}
-        billingCycle: {type: string}
-        pricingModel: {type: string}
     ClaimableTenantCreateResponse:
       type: object
       required: [id, status, tenantSlug, productId, apiKeySecret, publishableKey, accountName, claimUrl, expiresAt]

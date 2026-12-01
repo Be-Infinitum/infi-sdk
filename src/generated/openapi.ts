@@ -1057,33 +1057,6 @@ export interface components {
         };
         /** @enum {string} */
         AffiliateStatus: "pending" | "active" | "disabled" | "rejected";
-        AgentSignupAccount: {
-            accountName: string;
-            amount?: string;
-            /** @description Test secret returned once. Store in server secrets. */
-            apiKeySecret: string;
-            billingCycle?: string;
-            currency?: string;
-            /** Format: uri */
-            dashboardUrl: string;
-            /** @enum {string} */
-            intent?: "one-time" | "crm" | "usage-saas" | "prepaid-ai-chat";
-            /** Format: uri */
-            paymentLinkUrl?: string;
-            pricingModel?: string;
-            productId: string;
-            publishableKey: string;
-            tenantId: string;
-            tenantSlug: string;
-        };
-        AgentSignupChallenge: {
-            /** Format: uuid */
-            challengeId: string;
-            /** @enum {string} */
-            deliveryStatus: "unknown" | "sent";
-            /** Format: date-time */
-            expiresAt: string;
-        };
         AmendmentTerms: {
             /** @description Recurring price; absent when usage only. */
             basePrice?: string;

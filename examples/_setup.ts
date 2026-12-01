@@ -3,7 +3,7 @@ import { Infi } from "../src/index.js";
 /**
  * Ready-to-use client, on a sandbox account that already has an owner.
  * The anonymous account (`/public/v1/claimables`) was removed in ADR 0076 and answers 410;
- * the key comes from an account created through agent signup or the dashboard.
+ * the key comes from an account created on the dashboard.
  */
 export async function setup(): Promise<Infi> {
   const secretKey = process.env.INFI_SECRET_KEY;
