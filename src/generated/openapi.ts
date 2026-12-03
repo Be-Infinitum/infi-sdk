@@ -1210,6 +1210,12 @@ export interface components {
             /** @enum {string|null} */
             radius?: "none" | "small" | "medium" | "large" | "full" | "" | null;
         };
+        BuyerRememberToken: {
+            /** @description Language of a mailed code: pt-BR or en. Absent or unsupported → Accept-Language → pt-BR. */
+            locale?: string;
+            /** @description The device token a remembered charge returned (ADR 0091). */
+            rememberToken: string;
+        };
         CLIProject: {
             machine?: string;
             /** @description The CLI's stable id for this project. */
@@ -1305,6 +1311,8 @@ export interface components {
             remember?: boolean;
             /** @description The wording the payer saw — echo `remember.version` from the checkout read. What the server records as the version accepted. */
             rememberTextVersion?: string;
+            /** @description The device token this browser already holds (ADR 0091), sent with `remember` on a link session charge. When it belongs to the same buyer, that token is refreshed (profile and expiry) instead of a second one; otherwise it is left untouched and a new one is issued. Ignored on an invoice charge. */
+            rememberToken?: string;
             /**
              * @description `embed` when the page paying is inside a merchant's iframe. On a UK Ltd sale it makes a redirect-based method return to the embed's own Order page (`/pay` refuses to be framed). Omit on `/pay`. Infi builds the return URL; the browser never supplies one.
              * @enum {string}
@@ -1438,6 +1446,8 @@ export interface components {
             bankTransfer?: components["schemas"]["BankTransferInstructions"];
             /** @description Compatibility projection derived from paymentOptions. Always present. */
             cardEnabled: boolean;
+            /** @description The Account's buyer pages are the redesign (preview `checkout_v2`): the page picks its layout from it, and the waiver it carries is the short `wd-v2`. Always present. */
+            checkoutV2?: boolean;
             /** @description The invoice's open crypto payment, so a reloaded page shows where to send it again. Absent when there is none. */
             crypto?: components["schemas"]["CryptoInstructions"];
             invoice: components["schemas"]["Invoice"];
@@ -2766,6 +2776,8 @@ export interface components {
             /** @description The stored country; a resumed materialized purchase preserves its original value. */
             buyerCountry?: string;
             cardEnabled: boolean;
+            /** @description The Account's buyer pages are the redesign (preview `checkout_v2`): the page picks its layout from it, and the waiver it carries is the short `wd-v2`. Always present. */
+            checkoutV2?: boolean;
             /** @description The Order's open crypto attempt (preview `crypto_payments`), so a buyer who resumes the session sees the same address and exact amount. */
             crypto?: components["schemas"]["CryptoInstructions"];
             /** Format: date-time */
@@ -3370,6 +3382,8 @@ export interface components {
             /** @description Where "back to the merchant" goes, if set on the link. */
             cancelUrl?: string | null;
             cardEnabled: boolean;
+            /** @description The Account's buyer pages are the redesign (preview `checkout_v2`): the page picks its layout from it, and the waiver it carries is the short `wd-v2`. Always present. */
+            checkoutV2?: boolean;
             /** @description What a link with choices offers, in its order: the buyer buys one. Absent on a link that sells one option. An archived option is left out. */
             choices?: components["schemas"]["PaymentLinkChoice"][];
             legalSeller?: components["schemas"]["LegalSellerView"];
@@ -4335,6 +4349,17 @@ export interface components {
             reserve: string | null;
             review: string | null;
         };
+        RecognizedBuyer: {
+            /** @description ISO 3166-1 alpha-2; only under text v2. */
+            country?: string;
+            /** Format: email */
+            email: string;
+            /** @description Only for a purchase remembered under text v2. */
+            name?: string;
+            phone?: string;
+            /** @description CPF/CNPJ as typed; only under text v2. */
+            taxId?: string;
+        };
         Refund: {
             /** @description Decimal string. */
             amount: string;
@@ -4517,6 +4542,7 @@ export interface components {
             acceptedTermsVersion?: string;
             /** @description Display name for the new tenant */
             accountName: string;
+            attribution?: components["schemas"]["SignupAttribution"];
             /** @description The business's country, ISO 3166-1 alpha-2. With the `signupDocuments` accepted, the new account is admitted to sell through the UK Ltd as it is created (ADR 0026, amended 2026-10-29); without them, or when the UK Ltd cannot take it yet, the country is kept on its application and it applies from the dashboard. A code under sanctions refuses the signup (409 `mor_sanctioned_country`). */
             country?: string;
             /** @description How the person heard of Infi. Optional; cut to 60 characters. */
@@ -4588,6 +4614,24 @@ export interface components {
             signupSource?: string;
             /** @description Live only, and only while `needsBootstrap` is true: the Infi Terms version the first live login must accept. Show that version and send it back as `acceptedTermsVersion` on `POST /auth/session/bootstrap`. */
             termsVersion?: string;
+        };
+        /** @description The ad click the dashboard kept from the landing page. Optional, read on live only: the first live account is reported to the ad platforms (Meta and Google Ads) as a signup, with the request's IP and user agent. Nothing here is stored. A value over 500 characters is dropped. */
+        SignupAttribution: {
+            /** @description The landing block the signup started from. `usd_account` (the dollar account's waitlist) is also reported as a lead. */
+            cta?: string;
+            /** @description Meta's click id cookie (`_fbc`), or one built from `fbclid`. */
+            fbc?: string;
+            /** @description Meta's browser id cookie (`_fbp`). */
+            fbp?: string;
+            gbraid?: string;
+            gclid?: string;
+            /** @description The page the visitor first landed on. */
+            landingUrl?: string;
+            utmCampaign?: string;
+            utmContent?: string;
+            utmMedium?: string;
+            utmSource?: string;
+            wbraid?: string;
         };
         SignupDocument: {
             /** @enum {string} */
@@ -5337,8 +5381,10 @@ export interface components {
             status: "applied" | "planned" | "unchanged";
             url: string;
         };
-        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. */
+        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. On a `checkoutV2` page it is `wd-v2` (`wd-v2-en`): the box carries the short `summary` and `text`, the full wording, opens from a link; the Order records both. */
         WithdrawalWaiver: {
+            /** @description The short line beside the box (wd-v2 only). */
+            summary?: string;
             text: string;
             /** @example wd-v1 */
             version: string;
