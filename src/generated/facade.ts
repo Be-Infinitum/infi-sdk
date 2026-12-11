@@ -25,6 +25,82 @@ export type Result<K extends keyof operations> = operations[K]["responses"] exte
   ? { [S in keyof R & (200 | 201 | 202)]: R[S] extends { content: { "application/json": infer B } } ? B : void }[keyof R & (200 | 201 | 202)]
   : never;
 
+export class AffiliatesResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/affiliate-programs (scope billing:read) */
+  listPrograms(...args: Args<"affiliates_list_programs", CallOptions>): Promise<Result<"affiliates_list_programs">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliate-programs", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/affiliate-programs/commissions (scope billing:read) */
+  listEarnedCommissions(...args: Args<"affiliates_list_earned_commissions", CallOptions>): Promise<Result<"affiliates_list_earned_commissions">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliate-programs/commissions", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/affiliate-programs/{slug}/apply (scope billing:write) */
+  apply(...args: Args<"affiliates_apply", MutationOptions>): Promise<Result<"affiliates_apply">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/affiliate-programs/{slug}/apply", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/affiliates (scope billing:read) */
+  list(...args: Args<"affiliates_list", CallOptions>): Promise<Result<"affiliates_list">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliates", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/affiliates/commissions (scope billing:read) */
+  listCommissions(...args: Args<"affiliates_list_commissions", CallOptions>): Promise<Result<"affiliates_list_commissions">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliates/commissions", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/affiliates/program (scope billing:read) */
+  getProgram(...args: Args<"affiliates_get_program", CallOptions>): Promise<Result<"affiliates_get_program">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliates/program", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** PUT /v1/affiliates/program (scope billing:write) */
+  setProgram(...args: Args<"affiliates_set_program", MutationOptions>): Promise<Result<"affiliates_set_program">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "PUT", path: "/v1/affiliates/program", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/affiliates/{affiliateId} (scope billing:read) */
+  get(...args: Args<"affiliates_get", CallOptions>): Promise<Result<"affiliates_get">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/affiliates/{affiliateId}", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** PUT /v1/affiliates/{affiliateId}/commission (scope billing:write) */
+  setCommission(...args: Args<"affiliates_set_commission", MutationOptions>): Promise<Result<"affiliates_set_commission">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "PUT", path: "/v1/affiliates/{affiliateId}/commission", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/affiliates/{affiliateId}/decision (scope billing:write) */
+  decide(...args: Args<"affiliates_decide", MutationOptions>): Promise<Result<"affiliates_decide">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/affiliates/{affiliateId}/decision", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
+export class CatalogResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/catalog (scope config:read) */
+  read(...args: Args<"catalog_read", CallOptions>): Promise<Result<"catalog_read">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/catalog", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
 export class CheckoutsResource {
   constructor(private readonly t: Transport) {}
 
@@ -103,6 +179,12 @@ export class CustomersResource {
     return this.t.request({ method: "POST", path: "/v1/customers", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
   }
 
+  /** POST /v1/customers/leads (scope customers:write) */
+  createLead(...args: Args<"customers_create_lead", MutationOptions>): Promise<Result<"customers_create_lead">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/customers/leads", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
   /** GET /v1/customers/{customerId} (scope customers:read) */
   get(...args: Args<"customers_get", CallOptions>): Promise<Result<"customers_get">> {
     const [params, options] = args as [any, any];
@@ -149,6 +231,12 @@ export class LicensesResource {
 export class LinksResource {
   constructor(private readonly t: Transport) {}
 
+  /** POST /v1/links (scope links:write) */
+  create(...args: Args<"links_create", MutationOptions>): Promise<Result<"links_create">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/links", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
   /** GET /v1/links/drafts/{draftKey} (scope links:write) */
   getDraft(...args: Args<"links_get_draft", CallOptions>): Promise<Result<"links_get_draft">> {
     const [params, options] = args as [any, any];
@@ -178,10 +266,27 @@ export class PaymentsResource {
     return this.t.request({ method: "GET", path: "/v1/payments", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
   }
 
+  /** GET /v1/payments/summary (scope payments:read) */
+  summarize(...args: Args<"payments_summarize", CallOptions>): Promise<Result<"payments_summarize">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/payments/summary", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
   /** GET /v1/payments/{paymentId} (scope payments:read) */
   get(...args: Args<"payments_get", CallOptions>): Promise<Result<"payments_get">> {
     const [params, options] = args as [any, any];
     return this.t.request({ method: "GET", path: "/v1/payments/{paymentId}", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
+export class PayoutsResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/payouts (scope account:admin) */
+  status(...args: Args<"payouts_status", CallOptions>): Promise<Result<"payouts_status">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/payouts", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
   }
 
 }
@@ -223,6 +328,64 @@ export class ProductsResource {
   createDeliverableUpload(...args: Args<"products_create_deliverable_upload", MutationOptions>): Promise<Result<"products_create_deliverable_upload">> {
     const [params, options] = args as [any, any];
     return this.t.request({ method: "POST", path: "/v1/products/{productId}/deliverable/upload", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
+export class ReceivingResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/receiving (scope account:admin) */
+  status(...args: Args<"receiving_status", CallOptions>): Promise<Result<"receiving_status">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/receiving", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+}
+
+export class SitesResource {
+  constructor(private readonly t: Transport) {}
+
+  /** GET /v1/sites (scope billing:read) */
+  list(...args: Args<"sites_list", CallOptions>): Promise<Result<"sites_list">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/sites", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/sites (scope billing:write) */
+  deploy(...args: Args<"sites_deploy", MutationOptions>): Promise<Result<"sites_deploy">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/sites", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** POST /v1/sites/from-template (scope billing:write) */
+  deployTemplate(...args: Args<"sites_deploy_template", MutationOptions>): Promise<Result<"sites_deploy_template">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "POST", path: "/v1/sites/from-template", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/sites/rules (scope billing:read) */
+  rules(...args: Args<"sites_rules", CallOptions>): Promise<Result<"sites_rules">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/sites/rules", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/sites/templates (scope billing:read) */
+  templates(...args: Args<"sites_templates", CallOptions>): Promise<Result<"sites_templates">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/sites/templates", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** GET /v1/sites/{site}/content (scope billing:read) */
+  getContent(...args: Args<"sites_get_content", CallOptions>): Promise<Result<"sites_get_content">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "GET", path: "/v1/sites/{site}/content", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
+  }
+
+  /** PUT /v1/sites/{site}/content (scope billing:write) */
+  setContent(...args: Args<"sites_set_content", MutationOptions>): Promise<Result<"sites_set_content">> {
+    const [params, options] = args as [any, any];
+    return this.t.request({ method: "PUT", path: "/v1/sites/{site}/content", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
   }
 
 }
@@ -299,6 +462,8 @@ export class WebhooksResource {
 export type MutationOptions = CallOptions;
 
 export interface Resources {
+  affiliates: AffiliatesResource;
+  catalog: CatalogResource;
   checkouts: CheckoutsResource;
   config: ConfigResource;
   customerSessions: CustomerSessionsResource;
@@ -306,7 +471,10 @@ export interface Resources {
   licenses: LicensesResource;
   links: LinksResource;
   payments: PaymentsResource;
+  payouts: PayoutsResource;
   products: ProductsResource;
+  receiving: ReceivingResource;
+  sites: SitesResource;
   subscriptions: SubscriptionsResource;
   usage: UsageResource;
   webhooks: WebhooksResource;
@@ -314,6 +482,8 @@ export interface Resources {
 
 export function buildResources(t: Transport): Resources {
   return {
+    affiliates: new AffiliatesResource(t),
+    catalog: new CatalogResource(t),
     checkouts: new CheckoutsResource(t),
     config: new ConfigResource(t),
     customerSessions: new CustomerSessionsResource(t),
@@ -321,7 +491,10 @@ export function buildResources(t: Transport): Resources {
     licenses: new LicensesResource(t),
     links: new LinksResource(t),
     payments: new PaymentsResource(t),
+    payouts: new PayoutsResource(t),
     products: new ProductsResource(t),
+    receiving: new ReceivingResource(t),
+    sites: new SitesResource(t),
     subscriptions: new SubscriptionsResource(t),
     usage: new UsageResource(t),
     webhooks: new WebhooksResource(t),
@@ -330,6 +503,105 @@ export function buildResources(t: Transport): Resources {
 
 /** Contract operations, for the reachability test. */
 export const OPERATIONS = [
+  {
+    "operationId": "affiliates_list_programs",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "listPrograms",
+    "httpMethod": "GET",
+    "path": "/v1/affiliate-programs",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_list_earned_commissions",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "listEarnedCommissions",
+    "httpMethod": "GET",
+    "path": "/v1/affiliate-programs/commissions",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_apply",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "apply",
+    "httpMethod": "POST",
+    "path": "/v1/affiliate-programs/{slug}/apply",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "affiliates_list",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/affiliates",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_list_commissions",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "listCommissions",
+    "httpMethod": "GET",
+    "path": "/v1/affiliates/commissions",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_get_program",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "getProgram",
+    "httpMethod": "GET",
+    "path": "/v1/affiliates/program",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_set_program",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "setProgram",
+    "httpMethod": "PUT",
+    "path": "/v1/affiliates/program",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "affiliates_get",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/v1/affiliates/{affiliateId}",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "affiliates_set_commission",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "setCommission",
+    "httpMethod": "PUT",
+    "path": "/v1/affiliates/{affiliateId}/commission",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "affiliates_decide",
+    "tag": "affiliates",
+    "property": "affiliates",
+    "method": "decide",
+    "httpMethod": "POST",
+    "path": "/v1/affiliates/{affiliateId}/decision",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "catalog_read",
+    "tag": "catalog",
+    "property": "catalog",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/catalog",
+    "scope": "config:read"
+  },
   {
     "operationId": "checkouts_create",
     "tag": "checkouts",
@@ -421,6 +693,15 @@ export const OPERATIONS = [
     "scope": "customers:write"
   },
   {
+    "operationId": "customers_create_lead",
+    "tag": "customers",
+    "property": "customers",
+    "method": "createLead",
+    "httpMethod": "POST",
+    "path": "/v1/customers/leads",
+    "scope": "customers:write"
+  },
+  {
     "operationId": "customers_get",
     "tag": "customers",
     "property": "customers",
@@ -475,6 +756,15 @@ export const OPERATIONS = [
     "scope": "licenses:write"
   },
   {
+    "operationId": "links_create",
+    "tag": "links",
+    "property": "links",
+    "method": "create",
+    "httpMethod": "POST",
+    "path": "/v1/links",
+    "scope": "links:write"
+  },
+  {
     "operationId": "links_get_draft",
     "tag": "links",
     "property": "links",
@@ -511,6 +801,15 @@ export const OPERATIONS = [
     "scope": "payments:read"
   },
   {
+    "operationId": "payments_summarize",
+    "tag": "payments",
+    "property": "payments",
+    "method": "summarize",
+    "httpMethod": "GET",
+    "path": "/v1/payments/summary",
+    "scope": "payments:read"
+  },
+  {
     "operationId": "payments_get",
     "tag": "payments",
     "property": "payments",
@@ -518,6 +817,15 @@ export const OPERATIONS = [
     "httpMethod": "GET",
     "path": "/v1/payments/{paymentId}",
     "scope": "payments:read"
+  },
+  {
+    "operationId": "payouts_status",
+    "tag": "payouts",
+    "property": "payouts",
+    "method": "status",
+    "httpMethod": "GET",
+    "path": "/v1/payouts",
+    "scope": "account:admin"
   },
   {
     "operationId": "products_get_draft",
@@ -572,6 +880,78 @@ export const OPERATIONS = [
     "httpMethod": "POST",
     "path": "/v1/products/{productId}/deliverable/upload",
     "scope": "products:write"
+  },
+  {
+    "operationId": "receiving_status",
+    "tag": "receiving",
+    "property": "receiving",
+    "method": "status",
+    "httpMethod": "GET",
+    "path": "/v1/receiving",
+    "scope": "account:admin"
+  },
+  {
+    "operationId": "sites_list",
+    "tag": "sites",
+    "property": "sites",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/sites",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "sites_deploy",
+    "tag": "sites",
+    "property": "sites",
+    "method": "deploy",
+    "httpMethod": "POST",
+    "path": "/v1/sites",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "sites_deploy_template",
+    "tag": "sites",
+    "property": "sites",
+    "method": "deployTemplate",
+    "httpMethod": "POST",
+    "path": "/v1/sites/from-template",
+    "scope": "billing:write"
+  },
+  {
+    "operationId": "sites_rules",
+    "tag": "sites",
+    "property": "sites",
+    "method": "rules",
+    "httpMethod": "GET",
+    "path": "/v1/sites/rules",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "sites_templates",
+    "tag": "sites",
+    "property": "sites",
+    "method": "templates",
+    "httpMethod": "GET",
+    "path": "/v1/sites/templates",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "sites_get_content",
+    "tag": "sites",
+    "property": "sites",
+    "method": "getContent",
+    "httpMethod": "GET",
+    "path": "/v1/sites/{site}/content",
+    "scope": "billing:read"
+  },
+  {
+    "operationId": "sites_set_content",
+    "tag": "sites",
+    "property": "sites",
+    "method": "setContent",
+    "httpMethod": "PUT",
+    "path": "/v1/sites/{site}/content",
+    "scope": "billing:write"
   },
   {
     "operationId": "subscriptions_list",

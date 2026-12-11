@@ -4,6 +4,218 @@
  */
 
 export interface paths {
+    "/v1/affiliate-programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the programs this business promotes
+         * @description The other businesses' programs this business joined as an affiliate, with its links to share. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_list_programs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliate-programs/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List commissions earned as an affiliate
+         * @description Newest first, with totals per currency. They are paid in this business's own payouts. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_list_earned_commissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliate-programs/{slug}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply to another business's affiliate program
+         * @description By the store slug. With auto approval the business is active at once and gets its links; with manual approval it waits for the store. Applying again returns the same membership. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["affiliates_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List affiliates
+         * @description Newest first, with code, status, rate, clicks and referred sales, and how many are in each status. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what sales paid affiliates
+         * @description One row per sale, newest first, with totals per currency. `affiliateId` narrows it to one affiliate. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_list_commissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the affiliate program
+         * @description Whether the program is open, the default commission, the per-product rates, the cookie window, auto or manual approval and whether renewals earn. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_get_program"];
+        /**
+         * Replace the affiliate program
+         * @description `enabled` opens it: other Infi businesses may apply and `?aff=` links count. Behind the `v1_mcp_parity` preview.
+         */
+        put: operations["affiliates_set_program"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates/{affiliateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Get an affiliate
+         * @description One affiliate of the business and the paid orders their links brought, latest first. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["affiliates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates/{affiliateId}/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set an affiliate's own rate
+         * @description Gives one affiliate their own rate instead of the program's, or `null` to return them to the program's. Behind the `v1_mcp_parity` preview.
+         */
+        put: operations["affiliates_set_commission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/affiliates/{affiliateId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide on an affiliate
+         * @description `approve` makes a pending, rejected or disabled affiliate active; `reject` refuses a pending application; `disable` stops an active one earning. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["affiliates_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the catalog
+         * @description The business's products with their price options (the first 100; `productsHasMore` says when there are more) and its payment links. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["catalog_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/checkouts": {
         parameters: {
             query?: never;
@@ -191,6 +403,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customers/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a customer without a product
+         * @description A customer with no purchase, invoice or enrollment: a lead. The same `externalId` is the same customer. To enroll a customer on a product use `customers_create`. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["customers_create_lead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customers/{customerId}": {
         parameters: {
             query?: never;
@@ -316,6 +548,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a reusable checkout link for a product
+         * @description A link anyone holding it can buy through: pinned to a published version (`productVersionId`), following a price option (`optionId`), or on the default version. Never both a version and an option. For one known buyer use `checkouts_create`. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/links/drafts/{draftKey}": {
         parameters: {
             query?: never;
@@ -386,6 +638,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sum up sales in a period
+         * @description Per currency: how many sales, what buyers paid, the tax inside it, Infi's fee, the net (`held` is the part waiting for something before it accrues) and what was refunded. `from` and `to` are UTC dates (`YYYY-MM-DD`), `to` excluded. Without them it is the last 30 days; at most 366 days. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["payments_summarize"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/{paymentId}": {
         parameters: {
             query?: never;
@@ -400,6 +672,26 @@ export interface paths {
          * @description A payment of another account answers 404, as one that never existed.
          */
         get: operations["payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read what the business is owed and its latest payouts
+         * @description Per currency: available, pending, review, held, processing, paid, reserve and receivable, with the latest payouts. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["payouts_status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -507,6 +799,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/receiving": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read where the business registration stands
+         * @description Live sales and payouts open when Infi approves the registration. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["receiving_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the sites of the business
+         * @description Name, address, whether each is live and its last deploy. An empty list when there is none yet. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["sites_list"];
+        put?: never;
+        /**
+         * Publish a static site from files
+         * @description Replaces the previous version of the site. `site` is its name and subdomain, chosen on the first deploy; up to 10 sites per business. Read `sites_rules` first: files that break them are refused. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["sites_deploy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a site from a template
+         * @description Publishes a template already selling the products of the business. On an existing site it replaces everything there. Behind the `v1_mcp_parity` preview.
+         */
+        post: operations["sites_deploy_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Infi's rules for a site
+         * @description What a site may hold. Read it before `sites_deploy`. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["sites_rules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the site templates
+         * @description Each template is a finished site that sells the products of the business through infi.js. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["sites_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/{site}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read a site's page and its schema
+         * @description The template, the page schema (theme fields and every section type) and the page. A site with files of its own has no page. Behind the `v1_mcp_parity` preview.
+         */
+        get: operations["sites_get_content"];
+        /**
+         * Replace a template site's page
+         * @description Send the whole page: a section left out is gone. Publishes the site again. Behind the `v1_mcp_parity` preview.
+         */
+        put: operations["sites_set_content"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/subscriptions": {
         parameters: {
             query?: never;
@@ -516,7 +938,7 @@ export interface paths {
         };
         /**
          * List subscriptions
-         * @description The account's subscriptions, newest first, each with its payer, price option, amount and the period in course. Waits behind the `subscriptions_api` preview: an account without it answers 404 `subscriptions_api_not_available`.
+         * @description The account's subscriptions, newest first, each with its payer, price option, amount and the period in course.
          */
         get: operations["subscriptions_list"];
         put?: never;
@@ -952,6 +1374,560 @@ export interface components {
                 releaseOn: string;
             }[];
         };
+        AccountWallet: {
+            addresses: {
+                address: string;
+                /** @enum {string} */
+                family: "evm" | "solana" | "tron" | "bitcoin";
+                networks: string[];
+                /** @enum {string} */
+                origin: "created" | "imported";
+                /** @description The Privy wallet id of this address, which the browser needs to ask Privy to pay a send's network fee in the stablecoin. Null for a wallet linked before it was stored and not read since. */
+                privyWalletId: string | null;
+            }[];
+            /**
+             * @description Whether the Account is a person (CPF) or a business (CNPJ), read from its payout identity; null for a foreign tax id or no identity.
+             * @enum {string|null}
+             */
+            holder: "personal" | "business" | null;
+            /** Format: date-time */
+            linkedAt: string;
+            /**
+             * @description The EVM wallet's origin
+             * @enum {string}
+             */
+            origin: "created" | "imported";
+        };
+        AccountWalletBalances: {
+            /** @description The total in reais at the mid-market rate; null when no rate can be read. */
+            estimate: {
+                amount: string;
+                /** Format: date-time */
+                asOf: string;
+                /** @example BRL */
+                currency: string;
+                rate: string;
+            } | null;
+            positions: {
+                /** @description Decimal text in units of the asset */
+                amount: string;
+                /** @description A symbol of the network's assets in GET /account/wallet/networks: usdt, usdc, eurc, cbbtc... */
+                asset: string;
+                /** @description base, ethereum, bsc, polygon, arbitrum, solana or tron */
+                network: string;
+                /** @description Decimal text in dollars: one each for a dollar stablecoin, the EUR→USD rate for EURC, 1Click's price for a BTC or ETH wrapper. Null when it cannot be priced now; then it is not in totalUsd. */
+                usd: string | null;
+            }[];
+            /** @description Decimal text in dollars: the sum of the positions that have one */
+            totalUsd: string;
+        };
+        AccountWalletInvestAccount: {
+            /** @description The wallet's linked EVM address: the Hyperliquid account */
+            address: string;
+            /** @description The person approved Infi's builder fee up to the ceiling that covers both fees */
+            feeApproved: boolean;
+            /** @example 0.5% */
+            maxFeeRate: string;
+            orders: {
+                /** Format: int64 */
+                id: number;
+                market: string;
+                price: string;
+                /** @enum {string} */
+                side: "buy" | "sell";
+                size: string;
+            }[];
+            /** @description One entry for the main dex (`dex` empty) and one for each HIP-3 dex Infi lists */
+            perps: {
+                accountValue: string;
+                dex: string;
+                positions: {
+                    entryPrice: string;
+                    leverage: number;
+                    liquidationPrice: string | null;
+                    /** @enum {string} */
+                    marginMode: "cross" | "isolated";
+                    marginUsed: string;
+                    market: string;
+                    positionValue: string;
+                    /** @enum {string} */
+                    side: "long" | "short";
+                    size: string;
+                    unrealizedPnl: string;
+                }[];
+                withdrawable: string;
+            }[];
+            spot: {
+                coin: string;
+                hold: string;
+                total: string;
+            }[];
+        };
+        AccountWalletInvestCandles: {
+            candles: {
+                c: string;
+                h: string;
+                l: string;
+                o: string;
+                /**
+                 * Format: int64
+                 * @description Open time, milliseconds since the epoch
+                 */
+                t: number;
+                /** @description Volume in the market's units */
+                v: string;
+            }[];
+            /**
+             * @description The interval the server picked for the range
+             * @example 15m
+             */
+            interval: string;
+            /** @example perp:BTC */
+            market: string;
+        };
+        AccountWalletInvestIntent: {
+            /** @description transfer and withdraw: USDC, at most 6 decimals */
+            amount?: string;
+            /** @description leverage: cross margin; isolated when absent */
+            cross?: boolean;
+            /**
+             * @description transfer
+             * @enum {string}
+             */
+            from?: "spot" | "perp" | "xyz";
+            /** @enum {string} */
+            kind: "approve_fee" | "order" | "close" | "cancel" | "leverage" | "transfer" | "withdraw";
+            /** @description leverage (required); an order may state it to be checked against the cap */
+            leverage?: number;
+            /** @description a limit order: a price the market takes (5 significant figures) */
+            limitPrice?: string;
+            /**
+             * @description order, close, cancel and leverage
+             * @example perp:BTC
+             */
+            market?: string;
+            /**
+             * Format: int64
+             * @description cancel
+             */
+            orderId?: number;
+            /**
+             * @description order
+             * @enum {string}
+             */
+            side?: "buy" | "sell";
+            /**
+             * @description order: in the market's units, with at most its sizeDecimals
+             * @example 0.001
+             */
+            size?: string;
+            /**
+             * @description transfer
+             * @enum {string}
+             */
+            to?: "spot" | "perp" | "xyz";
+            /**
+             * @description order
+             * @enum {string}
+             */
+            type?: "market" | "limit";
+        };
+        AccountWalletInvestMarket: {
+            /** @description A Stock Token's contract on Robinhood Chain (lower case) */
+            address?: string;
+            /** @description Volume of the last 24 hours, in dollars */
+            dayVolumeUsd?: string;
+            /** @description Present on a HIP-3 market */
+            dex?: string;
+            /** @description Infi's builder fee on an order here, in tenths of a basis point (50 is 0.05%) */
+            feeTenthsBps: number;
+            /** @description Hourly funding rate as a fraction (0.0000125 is 0.00125% an hour). Perpetuals only */
+            fundingRate?: string;
+            /**
+             * @description perp:BTC (main dex), xyz:TSLA (a HIP-3 dex), spot:HYPE, or stock:<address> (a Stock Token, by its contract address)
+             * @example perp:BTC
+             */
+            id: string;
+            isolatedOnly: boolean;
+            /** @enum {string} */
+            kind: "perp" | "hip3" | "spot" | "stock";
+            /** @description The market's maximum under PULSE_HYPERLIQUID_MAX_LEVERAGE; 1 on spot */
+            maxLeverage: number;
+            minOrderUsd: string;
+            /**
+             * @description A Stock Token's company or fund
+             * @example Apple
+             */
+            name?: string;
+            /**
+             * @description Where the market trades: Hyperliquid, or Robinhood Chain for a Stock Token
+             * @enum {string}
+             */
+            network: "hyperliquid" | "robinhood";
+            /** @description Price 24 hours ago, decimal text in dollars. Absent when Hyperliquid gave none */
+            prevDayPrice?: string;
+            /** @description Mid price, decimal text in dollars. A Stock Token's is one share: LI.FI's price of the raw token divided by its ScaledUI multiplier */
+            price: string;
+            /** @description Most places an order size may have */
+            sizeDecimals: number;
+            /** @example BTC */
+            symbol: string;
+        };
+        AccountWalletInvestPrepared: {
+            /** @description Hyperliquid's action, exactly as built; send it back unchanged */
+            action: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+            kind: string;
+            /**
+             * Format: int64
+             * @description Milliseconds, strictly increasing per Account
+             */
+            nonce: number;
+            /** @description What the review screen shows: market, side, type, size, price, notional, leverage, amount, destination, feeTenthsBps, reduceOnly */
+            summary: {
+                [key: string]: unknown;
+            };
+            ticket: string;
+            /** @description EIP-712 payload for eth_signTypedData_v4 (domain Exchange/1337 for an order, cancel or leverage; HyperliquidSignTransaction for the person-signed actions) */
+            typedData: {
+                [key: string]: unknown;
+            };
+        };
+        AccountWalletInvestResult: {
+            averagePrice?: string;
+            filledSize?: string;
+            kind: string;
+            /** Format: int64 */
+            orderId?: number;
+            /**
+             * @description partial: an order filled in part and the rest was dropped; resting: a limit order on the book; done: an action with no fill
+             * @enum {string}
+             */
+            status: "filled" | "partial" | "resting" | "done";
+        };
+        AccountWalletInvestSubmit: {
+            action: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            nonce: number;
+            /** @description The 65-byte hex the wallet returns (0x, r, s, v) */
+            signature: string;
+            ticket: string;
+        };
+        AccountWalletName: {
+            /** @description As the family spells it: EVM lowercased */
+            address: string;
+            /** @enum {string} */
+            family: "evm" | "solana" | "tron" | "bitcoin";
+            name: string;
+        };
+        AccountWalletNames: {
+            names: components["schemas"]["AccountWalletName"][];
+        };
+        AccountWalletNetworks: {
+            networks: {
+                assets: {
+                    /** @description Contract on EVM and Tron, mint on Solana; empty for a native coin */
+                    contract: string;
+                    decimals: number;
+                    /** @description The network's own coin */
+                    native: boolean;
+                    /** @description Lower case: usdt, usdc, eurc, pyusd, usde, dai, cbbtc, wbtc, weth; btc for Bitcoin's native coin */
+                    symbol: string;
+                }[];
+                /**
+                 * Format: int64
+                 * @description EVM networks only.
+                 */
+                chainId?: number;
+                explorer: {
+                    /** @example https://basescan.org/address/{address} */
+                    address: string;
+                    /** @example https://basescan.org/tx/{hash} */
+                    tx: string;
+                };
+                /** @enum {string} */
+                family: "evm" | "solana" | "tron" | "bitcoin";
+                /** @example base */
+                id: string;
+                /** @example Base */
+                label: string;
+                native: {
+                    decimals: number;
+                    /** @example ETH */
+                    symbol: string;
+                };
+                /** @description The Chainlink native/USD feed (dollars per native coin, 8 decimals) the dashboard prices a fee with. Absent where nothing needs a price. */
+                priceFeed?: {
+                    contract: string;
+                    /**
+                     * @description Id of the network the feed contract is read on; not always the priced network (the TRX feed is read on polygon).
+                     * @example base
+                     */
+                    readOn: string;
+                };
+                /** @description What each wallet provider supports on the network, by provider name. */
+                providers: {
+                    [key: string]: {
+                        /** @description The provider's name of the network on this deployment. */
+                        chain: string;
+                        /** @description The provider can charge the network fee in the stablecoin sent. */
+                        feeInStable: boolean;
+                        /** @description The dashboard sends on this network through the provider; true when sendAssets is not empty. */
+                        send: boolean;
+                        /** @description Symbols (as in assets) the dashboard sends on this network through the provider; docs/state-machines/wallet-send.md says which a real transfer has verified. Empty on a sandbox deployment for a network the provider has no test chain for. */
+                        sendAssets: string[];
+                        /**
+                         * @description How the dashboard sends through the provider. transfer: the provider builds and broadcasts the transfer. raw_sign: the dashboard builds the transaction, the provider signs its hash and the dashboard broadcasts it (Bitcoin).
+                         * @enum {string}
+                         */
+                        sendMode: "transfer" | "raw_sign";
+                    };
+                };
+                /**
+                 * @description The public RPC endpoint the dashboard reads the network through (balances and fee estimates). A JSON-RPC node; TronGrid for Tron.
+                 * @example https://mainnet.base.org
+                 */
+                rpcUrl: string;
+            }[];
+        };
+        AccountWalletScreening: {
+            /** @enum {string} */
+            status: "clear" | "blocked";
+        };
+        AccountWalletStockAccount: {
+            address: string;
+            /** @description ETH on Robinhood Chain: the network fee */
+            eth: string;
+            holdings: {
+                /** @example stock:0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 */
+                market: string;
+                /** @description Dollars per share */
+                price: string;
+                /** @description Shares, the ScaledUI multiplier applied */
+                shares: string;
+                /** @example AAPL */
+                symbol: string;
+                valueUsd: string;
+            }[];
+            /** @description USDG on Robinhood Chain, in dollars */
+            usdg: string;
+        };
+        AccountWalletStockIntent: {
+            /** @description sell: the whole balance (the raw balance, so nothing is left behind) */
+            all?: boolean;
+            /** @description buy: USDG to spend (at most 6 decimals, at least 1); sell: shares */
+            amount?: string;
+            /** @example stock:0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 */
+            market: string;
+            /** @enum {string} */
+            side: "buy" | "sell";
+        };
+        AccountWalletStockQuote: {
+            blockers: ("usdg" | "gas" | "shares")[];
+            /** @example 50 */
+            feeBps: number;
+            /** @description Infi's 0.5%, in USDG */
+            feeUsd: string;
+            market: string;
+            /** @description buy: the least shares at the 1% slippage */
+            minShares?: string;
+            /** @description sell: the least USDG at the 1% slippage */
+            minUsdg?: string;
+            networkFeeEth: string;
+            networkFeeUsd?: string;
+            /** @description Dollars per share, every fee included */
+            price: string;
+            /** @description sell: the USDG expected, fees taken */
+            receiveUsdg?: string;
+            /** @description buy: the shares expected; sell: the shares given */
+            shares: string;
+            /** @enum {string} */
+            side: "buy" | "sell";
+            /** @description buy: the USDG spent, Infi's fee included */
+            spendUsdg?: string;
+            /** @description Empty when a blocker is present. Sign and send in order on chainId 4663. */
+            transactions: {
+                /** Format: int64 */
+                chainId: number;
+                data: string;
+                gas?: string;
+                /** @enum {string} */
+                kind: "approve" | "swap";
+                to: string;
+                value: string;
+            }[];
+            /** @example 0x */
+            venue: string;
+            /** @description 0x's own fee, when it takes one */
+            venueFeeUsd?: string;
+        };
+        AccountWalletSwap: {
+            /** @description Decimal text in the origin asset's units */
+            amountIn: string;
+            /** @description The exact smallest-unit integer the transfer to depositAddress must carry */
+            amountInRaw: string;
+            /** @description What the route delivered, once it did */
+            amountOut: string | null;
+            amountOutQuoted: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description On the origin network. The screen checks it against what the route showed before the person signs. */
+            depositAddress: string;
+            depositTxHash: string | null;
+            destinationTxHash: string | null;
+            /**
+             * Format: date-time
+             * @description The deposit address stops being safe to use after this
+             */
+            expiresAt: string;
+            fromAsset: string;
+            fromNetwork: string;
+            /** Format: uuid */
+            id: string;
+            infiFee: components["schemas"]["AccountWalletSwapInfiFee"];
+            minAmountOut: string;
+            /** @description The Account's wallet address on the destination network's family */
+            recipient: string;
+            /** @description The Account's wallet address on the origin network's family */
+            refundTo: string;
+            /** @description What the route sent back to refundTo, in the origin asset's units */
+            refundedAmount: string | null;
+            /**
+             * @description quoted: waiting for the person's deposit. awaiting_deposit: the hash was reported, the route has not confirmed it. processing: the route has the deposit. completed and refunded are final. failed: the route reports an error, a refund is expected (not final). expired: the deadline passed with no deposit; a late deposit the route still sees moves it to processing.
+             * @enum {string}
+             */
+            status: "quoted" | "awaiting_deposit" | "processing" | "completed" | "refunded" | "failed" | "expired";
+            toAsset: string;
+            toNetwork: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AccountWalletSwapAsset: {
+            /** @description usdt, usdc or btc */
+            asset: string;
+            decimals: number;
+            /** @description The network's own coin (Bitcoin's BTC) */
+            native: boolean;
+            /** @description A network id of GET /account/wallet/networks */
+            network: string;
+        };
+        AccountWalletSwapFee: {
+            amount: string;
+            asset: string;
+        } | null;
+        AccountWalletSwapInfiFee: {
+            /** @description That share of the amount in, decimal text in the origin asset's units */
+            amount: string;
+            asset: string;
+            /** @description What the person pays Infi, in basis points of the amount in */
+            bps: number;
+        };
+        AccountWalletSwapPairs: {
+            destinations: components["schemas"]["AccountWalletSwapAsset"][];
+            origins: components["schemas"]["AccountWalletSwapAsset"][];
+        };
+        AccountWalletSwapQuote: {
+            /** @description Decimal text in the origin asset's units */
+            amountIn: string;
+            /** @description What the person receives, after every fee, in the destination asset's units */
+            amountOut: string;
+            /**
+             * Format: date-time
+             * @description How long to treat this quote as fresh; a firm quote's real deadline is the swap's
+             */
+            expiresAt: string;
+            fromAsset: string;
+            fromNetwork: string;
+            infiFee: components["schemas"]["AccountWalletSwapInfiFee"];
+            /** @description The least they receive after the 1% slippage tolerance */
+            minAmountOut: string;
+            /** @description The route's own fees, null where it did not say. `withdraw` is already taken out of amountOut. */
+            routeFee: {
+                refund: components["schemas"]["AccountWalletSwapFee"];
+                withdraw: components["schemas"]["AccountWalletSwapFee"];
+            };
+            /** @description Seconds after the deposit confirms */
+            timeEstimateSeconds: number;
+            toAsset: string;
+            toNetwork: string;
+        };
+        AccountWalletSwapRequest: {
+            /**
+             * @description Decimal text in units of the origin asset
+             * @example 50
+             */
+            amount: string;
+            /** @example usdt */
+            fromAsset: string;
+            /** @example ethereum */
+            fromNetwork: string;
+            /** @example usdc */
+            toAsset: string;
+            /** @example base */
+            toNetwork: string;
+        };
+        AccountWalletSwaps: {
+            items: components["schemas"]["AccountWalletSwap"][];
+            nextCursor: string | null;
+        };
+        AccountWalletTransactions: {
+            items: {
+                /** @description Decimal text in units of the asset */
+                amount: string;
+                asset: string;
+                counterparty: {
+                    address: string;
+                    name: string | null;
+                };
+                /** @enum {string} */
+                direction: "in" | "out";
+                /** Format: uuid */
+                id: string;
+                /** @description `deposit`, `withdrawal` or `payout`; open: onramp, yield_earned and payment_request join later. */
+                kind: string;
+                network: string;
+                /** Format: date-time */
+                occurredAt: string;
+                txHash: string;
+            }[];
+            nextCursor: string | null;
+        };
+        AccountWalletYield: {
+            positions: components["schemas"]["AccountWalletYieldPosition"][];
+        };
+        AccountWalletYieldPosition: {
+            /** @description What the app keeps a year, in basis points; zero when none. */
+            appApyBps: number;
+            /** @description The token, upper case (USDC, USDT). */
+            asset: string;
+            /** @description aave: the token contract (approve target's token). */
+            assetContract?: string;
+            /** @description aave: the chain id (42161 for Arbitrum). */
+            chainId?: number;
+            /** @description What the position made so far: its value minus what was put in, net of what was taken out. Never negative. Null when the venue gives no history (aave). */
+            earnedTotal: string | null;
+            /** @description What the wallet has in the venue now, in the asset's units. */
+            inVault: string;
+            /** @description The network the position is on (base, arbitrum). */
+            network: string;
+            /** @description aave: the Aave v3 Pool the owner supplies to and withdraws from. */
+            pool?: string;
+            /** @enum {string} */
+            provider: "privy_earn" | "aave";
+            /** @description aave: the aToken whose balance is the position. */
+            receiptToken?: string;
+            /** @description What the owner earns a year, in basis points. */
+            userApyBps: number;
+            /** @description privy_earn: the Privy Earn vault of this deployment. */
+            vaultId?: string;
+            /** @description privy_earn: the Privy id of the owner's EVM wallet, the key of deposit and withdraw. */
+            walletId?: string;
+        };
         AffiliateCommission: {
             /**
              * @description Fixed only: the sale currency it applies to; a sale in another currency earns nothing fixed
@@ -1210,6 +2186,12 @@ export interface components {
             /** @enum {string|null} */
             radius?: "none" | "small" | "medium" | "large" | "full" | "" | null;
         };
+        BuyerRememberToken: {
+            /** @description Language of a mailed code: pt-BR or en. Absent or unsupported → Accept-Language → pt-BR. */
+            locale?: string;
+            /** @description The device token a remembered charge returned (ADR 0091). */
+            rememberToken: string;
+        };
         CLIProject: {
             machine?: string;
             /** @description The CLI's stable id for this project. */
@@ -1246,6 +2228,15 @@ export interface components {
             }[];
             /** Format: date-time */
             until: string;
+        };
+        CatalogRead: {
+            links: {
+                [key: string]: unknown;
+            }[];
+            products: {
+                [key: string]: unknown;
+            }[];
+            productsHasMore: boolean;
         };
         Checkout: {
             /** @description The affiliate the sale is attributed to */
@@ -1298,13 +2289,15 @@ export interface components {
             /** @description The buyer of a credit package ticked "automatic top-up" (offered when `autoTopupAvailable`): the card is saved on the UK account under the mandate the charge returns, and the merchant's policy can then buy the package again with nobody present. Send it only when ticked; ignored on an offer that is not a credit package. */
             autoTopup?: boolean;
             /** @enum {string} */
-            method: "pix" | "card" | "bank_transfer" | "crypto";
+            method: "pix" | "card" | "bank_transfer" | "crypto" | "moonpay";
             /** @description With `bank_transfer` or `crypto` from the US or Canada: Stripe Tax places the sale by it. Missing there answers 422 `postal_code_required`. */
             postalCode?: string;
             /** @description Payer ticked "lembrar de mim": asks Infi to remember them as a person across stores. Never an authorization to charge a card. Send it only when ticked. */
             remember?: boolean;
             /** @description The wording the payer saw — echo `remember.version` from the checkout read. What the server records as the version accepted. */
             rememberTextVersion?: string;
+            /** @description The device token this browser already holds (ADR 0091), sent with `remember` on a link session charge. When it belongs to the same buyer, that token is refreshed (profile and expiry) instead of a second one; otherwise it is left untouched and a new one is issued. Ignored on an invoice charge. */
+            rememberToken?: string;
             /**
              * @description `embed` when the page paying is inside a merchant's iframe. On a UK Ltd sale it makes a redirect-based method return to the embed's own Order page (`/pay` refuses to be framed). Omit on `/pay`. Infi builds the return URL; the browser never supplies one.
              * @enum {string}
@@ -1359,6 +2352,8 @@ export interface components {
              * @description The checkout session's id.
              */
             interactionId: string;
+            /** @description The session's open MoonPay charge, so a reloaded page mounts the same widget. */
+            moonpay?: components["schemas"]["MoonPayCheckout"];
             /** @description How long to wait before reading again while a payment is in flight. */
             nextPollAfterMs?: number;
             /** @description The public card payment projection, when the Session-owned attempt is linked. Lets a reload resume after a lost submit response. */
@@ -1456,6 +2451,8 @@ export interface components {
                 name: string;
                 slug: string;
             };
+            /** @description The invoice's open MoonPay charge, so a reloaded page mounts the same widget. Absent when there is none. */
+            moonpay?: components["schemas"]["MoonPayCheckout"];
             /**
              * @description Method of the confirmed payment. Present only once the invoice is paid (it drives the shared receipt); absent otherwise.
              * @enum {string}
@@ -1467,10 +2464,10 @@ export interface components {
             testMode: boolean;
             totals?: components["schemas"]["CheckoutTotals"];
             /**
-             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
              * @enum {string}
              */
-            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle" | "usage_not_sold_by_link";
+            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle";
             withdrawalWaiver?: components["schemas"]["WithdrawalWaiver"];
         };
         /** @description How the buyer pays an Order sold by Infi's UK company as merchant of record (ADR 0018, amended 2026-10-16): a Stripe Checkout Session in elements mode, mounted on the Order's own page (also inside the embed). Present only on the create-charge response of such an Order, and on a repeat of it while the session is open (the same session comes back). Load Stripe.js with `publishableKey`, mount Elements on `clientSecret` and confirm with `redirect: "if_required"`: a card, 3DS included, stays on the page. Then read the payment's status back; only the provider's webhook confirms it. A redirect-based method returns to the Order's page; never trust its query string. The client secret is transient: not stored, not on later reads. */
@@ -1920,7 +2917,7 @@ export interface components {
         CreatePaymentLinkRequest: {
             appearance?: components["schemas"]["LinkAppearance"];
             cancelUrl?: string | null;
-            /** @description Makes a link the buyer picks one option from: two to ten price options, of this product or of others of the account, the first this product's, which the page opens on. Each must be on sale and charged upfront. Not with `productVersionId`: each choice follows its option's current version. In preview (`multi_product_links`); 404 `link_choices_unavailable` otherwise. */
+            /** @description Makes a link the buyer picks one option from: two to ten price options, of this product or of others of the account, the first this product's, which the page opens on. Each must be on sale and charged upfront. Not with `productVersionId`: each choice follows its option's current version. */
             choiceOptionIds?: string[];
             /** @description The merchant's own name for the link ("Instagram", "Lançamento"), to tell several links of one product apart. The buyer never sees it. */
             label?: string | null;
@@ -2766,11 +3763,13 @@ export interface components {
             /** @description The stored country; a resumed materialized purchase preserves its original value. */
             buyerCountry?: string;
             cardEnabled: boolean;
-            /** @description The Order's open crypto attempt (preview `crypto_payments`), so a buyer who resumes the session sees the same address and exact amount. */
+            /** @description The Order's open crypto attempt, so a buyer who resumes the session sees the same address and exact amount. */
             crypto?: components["schemas"]["CryptoInstructions"];
             /** Format: date-time */
             expiresAt: string;
             legalSeller?: components["schemas"]["LegalSellerView"];
+            /** @description The Order's open MoonPay charge, so a buyer who resumes the session mounts the same widget. */
+            moonpay?: components["schemas"]["MoonPayCheckout"];
             paymentOptions: components["schemas"]["PublicPaymentOption"][];
             personal?: components["schemas"]["PersonalLinkView"];
             product: components["schemas"]["PaymentLinkProduct"];
@@ -2781,10 +3780,10 @@ export interface components {
             testMode: boolean;
             totals?: components["schemas"]["CheckoutTotals"];
             /**
-             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
              * @enum {string}
              */
-            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle" | "usage_not_sold_by_link";
+            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle";
             withdrawalWaiver?: components["schemas"]["WithdrawalWaiver"];
         };
         /** @description What a coupon does to a payment-link purchase, computed server-side. The browser renders these figures; it must not derive a total of its own, because the invoice is priced by the backend at materialization. */
@@ -2898,6 +3897,13 @@ export interface components {
             delta: number;
             value: string;
         };
+        /** @description A MoonPay Commerce charge for the Order's total. The page mounts MoonPay's widget on `chargeToken`; only MoonPay's webhook, read back by Infi, confirms the payment. Valid until `expiresAt`. */
+        MoonPayCheckout: {
+            chargeToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            paymentId: string;
+        };
         MorAdmission: {
             /** Format: date-time */
             agreementAcceptedAt: string | null;
@@ -3006,7 +4012,7 @@ export interface components {
              * @description Null covers every method.
              * @enum {string|null}
              */
-            paymentMethod: "card" | "bank_transfer" | "crypto" | "pix" | "boleto" | null;
+            paymentMethod: "card" | "bank_transfer" | "crypto" | "pix" | "boleto" | "moonpay" | null;
             /** @enum {string} */
             reason: "referral" | "negotiated" | "launch_2027";
             /** Format: date-time */
@@ -3025,7 +4031,7 @@ export interface components {
             /** @example 1.0000 */
             marginPercent: string;
             /** @enum {string} */
-            paymentMethod: "card" | "bank_transfer" | "crypto" | "pix" | "boleto";
+            paymentMethod: "card" | "bank_transfer" | "crypto" | "pix" | "boleto" | "moonpay";
         };
         /** @description The product policy in force (ADR 0026) and the version this Account accepted. */
         MorPolicy: {
@@ -3199,7 +4205,7 @@ export interface components {
             /** @description PSP hosted payment page. Transient — present only on the create-charge response, not on later reads. */
             invoiceUrl?: string;
             /** @enum {string} */
-            method: "pix" | "card" | "bank_transfer" | "crypto";
+            method: "pix" | "card" | "bank_transfer" | "crypto" | "moonpay";
             /** @description Who paid, resolved through the invoice (ad-hoc invoices name a tenant customer directly, subscription invoices name a product enrollment). Present only on the tenant-facing dashboard reads — GET /billing/payments and GET /billing/payments/{paymentID}. Null when the invoice has no resolvable customer. */
             payer?: {
                 email?: string | null;
@@ -3305,6 +4311,19 @@ export interface components {
             pricingModel: "subscription" | "one_time" | "usage" | "prepaid";
             productName: string;
         };
+        PaymentLinkCreated: {
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            productId: components["schemas"]["ProductId"];
+            token: string;
+            /** @description The address to share. */
+            url?: string;
+        } & {
+            [key: string]: unknown;
+        };
         PaymentLinkProduct: {
             /**
              * @description Billing cycle of the same resolved version as price. Absent for a one-time offer.
@@ -3334,7 +4353,7 @@ export interface components {
             /** @description What each unit of usage costs. On a `usage` option nothing is charged at checkout: the card is saved through the UK Ltd and the period's usage is charged at the end of each `billingCycle`. */
             usagePrices?: components["schemas"]["PaymentLinkUsagePrice"][];
         };
-        /** @description Cart recovery (preview cart_recovery; docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`. */
+        /** @description Cart recovery (docs/state-machines/checkout.md). A buyer who typed an e-mail and left is reminded an hour later and once more before the checkout expires, the second time with `couponId`. */
         PaymentLinkRecovery: {
             /** @description The coupon the second reminder offers. */
             couponId?: string;
@@ -3397,10 +4416,10 @@ export interface components {
             testMode: boolean;
             totals?: components["schemas"]["CheckoutTotals"];
             /**
-             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. `usage_not_sold_by_link`: a usage option on an account that does not sell usage by link (preview `usage_links`). Every sale is the UK Ltd's (ADR 0072).
+             * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
              * @enum {string}
              */
-            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle" | "usage_not_sold_by_link";
+            unavailableReason?: "product_not_available" | "buyer_country_required" | "buyer_country_sanctioned" | "supplier_country_required" | "collection_unavailable" | "country_mismatch" | "invoice_not_payable" | "usage_needs_billing_cycle";
             withdrawalWaiver?: components["schemas"]["WithdrawalWaiver"];
         };
         PaymentList: {
@@ -3441,6 +4460,66 @@ export interface components {
         };
         PaymentMethodList: {
             paymentMethods: components["schemas"]["PaymentMethod"][];
+        };
+        PaymentRequest: {
+            amount: string;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            currency: "USD";
+            customerEmail: string;
+            customerName: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Per Account; shown as COB-0001 */
+            number: number;
+            overdue: boolean;
+            /** Format: date-time */
+            paidAt?: string | null;
+            payment?: {
+                asset?: string | null;
+                network?: string | null;
+                /** @enum {string} */
+                rail: "crypto" | "outside";
+                txHash?: string | null;
+            } | null;
+            /** @enum {string|null} */
+            recurrence?: "active" | "stopped" | null;
+            repeats: boolean;
+            /** Format: date-time */
+            sentAt?: string | null;
+            service: string;
+            /** @enum {string} */
+            status: "open" | "paid" | "void";
+            /** @description amount plus the cents tag: what the payer sends */
+            total: string;
+            /** @description The payer page */
+            url: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+        };
+        PaymentRequestInput: {
+            /** @description USD, at most 2 decimals; the final amount adds the cents tag */
+            amount: string;
+            /** Format: email */
+            customerEmail?: string;
+            customerName?: string;
+            /** Format: date */
+            dueOn: string;
+            /** @description Opens the next request a month later, on the due date */
+            repeats?: boolean;
+            service: string;
+        };
+        PaymentRequestList: {
+            requests: components["schemas"]["PaymentRequest"][];
+            totals: {
+                overdue: string;
+                receivedThisMonth: string;
+                toReceive: string;
+            };
         };
         /** @description Body of payment.refunded and payment.chargeback. accessRevoked says whether the buyer's deliverable download grants were cut, so a merchant can mirror the decision in its own entitlements. */
         PaymentReversedData: {
@@ -3526,6 +4605,25 @@ export interface components {
             revision: number;
             /** @enum {string} */
             status: "pending_review" | "verified" | "rejected";
+        };
+        PayoutStatus: {
+            /** Format: date-time */
+            asOf: string;
+            balances: {
+                available: string;
+                currency: string;
+                held: string;
+                paid: string;
+                pending: string;
+                processing: string;
+                receivable: string;
+                releasable?: string;
+                reserve: string;
+                review: string;
+            }[];
+            payouts: {
+                [key: string]: unknown;
+            }[];
         };
         /** @description An imported subscriber's personal link (backend ADR 0079): the one e-mail that may use it, the day of the first charge (nothing is charged before) and whether it can still be used. */
         PersonalLinkView: {
@@ -3792,7 +4890,7 @@ export interface components {
             }[];
             unitAmount?: string | null;
         };
-        /** @description Rates each value of one event metadata property on its own, e.g. tokens priced per AI model (preview `usage_dimensions`). Each listed value is rated alone, with its own tiers, and bills its own invoice line ("Tokens · gpt-4o"). Usage whose value is not listed, or whose event lacks the property, is rated together at the price's own model and bills one line ("Tokens · other"). Late usage is priced on top of what its value already billed in its period. Not allowed on a `flat` price. A customer's rate card replaces the whole price, split included: that customer's usage bills on one line at the rate card. A plan's usage component cannot point at a split price. Values compare as the property's text (`1` is "1", never "1.0"). */
+        /** @description Rates each value of one event metadata property on its own, e.g. tokens priced per AI model. Each listed value is rated alone, with its own tiers, and bills its own invoice line ("Tokens · gpt-4o"). Usage whose value is not listed, or whose event lacks the property, is rated together at the price's own model and bills one line ("Tokens · other"). Late usage is priced on top of what its value already billed in its period. Not allowed on a `flat` price. A customer's rate card replaces the whole price, split included: that customer's usage bills on one line at the rate card. A plan's usage component cannot point at a split price. Values compare as the property's text (`1` is "1", never "1.0"). */
         PriceDimensions: {
             /**
              * @description The top-level `metadata` property of the usage events, e.g. `model`. Nested paths (`user.plan`) are not read, so `.` is refused.
@@ -3815,7 +4913,7 @@ export interface components {
              * @example BRL
              */
             currency?: string;
-            /** @description Splits the price by an event property. 403 `usage_dimensions_unavailable` until the Account has the `usage_dimensions` preview; 422 on `dimensions` when the split cannot be rated. */
+            /** @description Splits the price by an event property. 422 on `dimensions` when the split cannot be rated. */
             dimensions?: components["schemas"]["PriceDimensions"];
             /**
              * Format: uuid
@@ -3853,7 +4951,7 @@ export interface components {
             basePrice?: string | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
-            /** @description The least a usage or subscription option bills per period (#432), behind the `minimum_commitment` preview (403 `minimum_commitment_unavailable` without it). Usage that bills less is topped up by one `commitment` line; nothing rolls over. On an edit, absent keeps it and "" or "0" removes it. */
+            /** @description The least a usage or subscription option bills per period (#432). Usage that bills less is topped up by one `commitment` line; nothing rolls over. On an edit, absent keeps it and "" or "0" removes it. */
             commitmentAmount?: string | null;
             /** @description ISO 4217 code. A physical product sells only in BRL. */
             currency?: string;
@@ -4103,7 +5201,7 @@ export interface components {
             /** @description The Stripe Tax code the category maps to. */
             taxCode: string | null;
         };
-        /** @description A bank transfer to BEINFI LTD's Wise account in the Order's currency (bank-transfer.md), behind the `cycle` preview, on a one-off invoice. The charge answers with `bankTransfer`: where to send the money and the exact amount, which is what matches the credit to this Order. */
+        /** @description A bank transfer to BEINFI LTD's Wise account in the Order's currency (bank-transfer.md), on a one-off invoice. The charge answers with `bankTransfer`: where to send the money and the exact amount, which is what matches the credit to this Order. */
         PublicBankTransferPaymentOption: {
             /** @constant */
             flow: "bank_transfer";
@@ -4112,7 +5210,7 @@ export interface components {
             /** @constant */
             provider: "infi_wise_uk";
         };
-        /** @description USDC or USDT sent straight to BEINFI LTD's wallet on an EVM chain (crypto-payment.md), behind the `crypto_payments` preview, on a one-off Order in USD. The charge answers with `crypto`: the address and the exact amount, whose last digits match the transfer to this Order. */
+        /** @description USDC or USDT sent straight to BEINFI LTD's wallet on an EVM chain (crypto-payment.md), on a one-off Order in USD. The charge answers with `crypto`: the address and the exact amount, whose last digits match the transfer to this Order. */
         PublicCryptoPaymentOption: {
             /** @constant */
             flow: "crypto_transfer";
@@ -4121,8 +5219,43 @@ export interface components {
             /** @constant */
             provider: "infi_crypto";
         };
+        /** @description A card or any token through MoonPay Commerce into BEINFI LTD's MoonPay wallet (moonpay-payment.md), on a one-off Order in USD. The charge answers with `moonpay`: the token MoonPay's checkout widget mounts on. */
+        PublicMoonPayPaymentOption: {
+            /** @constant */
+            flow: "moonpay_checkout";
+            /** @constant */
+            method: "moonpay";
+            /** @constant */
+            provider: "moonpay_commerce";
+        };
         /** @description Methods offered for this purchase: the UK Ltd's Stripe Elements (ADR 0072). Empty when acceptsPayments is false. Charge creation validates again. */
-        PublicPaymentOption: components["schemas"]["PublicStripeElementsPaymentOption"] | components["schemas"]["PublicBankTransferPaymentOption"] | components["schemas"]["PublicCryptoPaymentOption"];
+        PublicPaymentOption: components["schemas"]["PublicStripeElementsPaymentOption"] | components["schemas"]["PublicBankTransferPaymentOption"] | components["schemas"]["PublicCryptoPaymentOption"] | components["schemas"]["PublicMoonPayPaymentOption"];
+        PublicPaymentRequest: {
+            /** @enum {string} */
+            currency: "USD";
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            id: string;
+            merchant: {
+                name: string;
+                slug: string;
+            };
+            number: number;
+            options: {
+                /** @enum {string} */
+                asset: "usdc" | "usdt";
+                networks: {
+                    address: string;
+                    network: string;
+                }[];
+            }[];
+            overdue: boolean;
+            service: string;
+            /** @enum {string} */
+            status: "open" | "paid" | "void";
+            total: string;
+        };
         /** @description Safe public polling projection. It intentionally excludes PSP references, payer identity, decline details and transient browser-action material. */
         PublicPaymentStatus: {
             id: components["schemas"]["PaymentId"];
@@ -4335,6 +5468,22 @@ export interface components {
             reserve: string | null;
             review: string | null;
         };
+        ReceivingStatus: {
+            registered: boolean;
+            /** @enum {string} */
+            registration: "draft" | "kyc_pending" | "submitted" | "rejected" | "approved";
+        };
+        RecognizedBuyer: {
+            /** @description ISO 3166-1 alpha-2; only under text v2. */
+            country?: string;
+            /** Format: email */
+            email: string;
+            /** @description Only for a purchase remembered under text v2. */
+            name?: string;
+            phone?: string;
+            /** @description CPF/CNPJ as typed; only under text v2. */
+            taxId?: string;
+        };
         Refund: {
             /** @description Decimal string. */
             amount: string;
@@ -4369,6 +5518,25 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "pending_approval" | "held" | "offset";
+        };
+        SalesSummary: {
+            currencies: {
+                /** @description What buyers paid */
+                charged: string;
+                currency: string;
+                /** @description The part of the net waiting for something before it accrues. */
+                held: string;
+                infiFee: string;
+                net: string;
+                refunded: string;
+                refunds: number;
+                sales: number;
+                tax: string;
+            }[];
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
         };
         /** @description Body of `links_save_draft`. `product` names exactly one of `draftKey` and `productId`; `productVersionId` only goes with `productId`. */
         SaveLinkDraftRequest: {
@@ -4517,6 +5685,7 @@ export interface components {
             acceptedTermsVersion?: string;
             /** @description Display name for the new tenant */
             accountName: string;
+            attribution?: components["schemas"]["SignupAttribution"];
             /** @description The business's country, ISO 3166-1 alpha-2. With the `signupDocuments` accepted, the new account is admitted to sell through the UK Ltd as it is created (ADR 0026, amended 2026-10-29); without them, or when the UK Ltd cannot take it yet, the country is kept on its application and it applies from the dashboard. A code under sanctions refuses the signup (409 `mor_sanctioned_country`). */
             country?: string;
             /** @description How the person heard of Infi. Optional; cut to 60 characters. */
@@ -4588,6 +5757,24 @@ export interface components {
             signupSource?: string;
             /** @description Live only, and only while `needsBootstrap` is true: the Infi Terms version the first live login must accept. Show that version and send it back as `acceptedTermsVersion` on `POST /auth/session/bootstrap`. */
             termsVersion?: string;
+        };
+        /** @description The ad click the dashboard kept from the landing page. Optional, read on live only: the first live account is reported to the ad platforms (Meta and Google Ads) as a signup, with the request's IP and user agent. Nothing here is stored. A value over 500 characters is dropped. */
+        SignupAttribution: {
+            /** @description The landing block the signup started from. `usd_account` (the dollar account's waitlist) is also reported as a lead. */
+            cta?: string;
+            /** @description Meta's click id cookie (`_fbc`), or one built from `fbclid`. */
+            fbc?: string;
+            /** @description Meta's browser id cookie (`_fbp`). */
+            fbp?: string;
+            gbraid?: string;
+            gclid?: string;
+            /** @description The page the visitor first landed on. */
+            landingUrl?: string;
+            utmCampaign?: string;
+            utmContent?: string;
+            utmMedium?: string;
+            utmSource?: string;
+            wbraid?: string;
         };
         SignupDocument: {
             /** @enum {string} */
@@ -5258,7 +6445,7 @@ export interface components {
             amount: string;
             /**
              * Format: date-time
-             * @description Credit only, behind the `expiring_credits` preview (#432; 403 `expiring_credits_unavailable` without it). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
+             * @description Credit only (#432). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
              */
             expiresAt?: string | null;
             /** @description When set, the mutation is idempotent under this key. */
@@ -5337,8 +6524,10 @@ export interface components {
             status: "applied" | "planned" | "unchanged";
             url: string;
         };
-        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. */
+        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. New Orders get `wd-v2` (`wd-v2-en`): the box carries the short `summary` and `text`, the full wording, opens from a link; the Order records both. */
         WithdrawalWaiver: {
+            /** @description The short line beside the box (wd-v2 only). */
+            summary?: string;
             text: string;
             /** @example wd-v1 */
             version: string;
@@ -5494,6 +6683,15 @@ export interface components {
             };
             content: {
                 "application/json": components["schemas"]["NotFoundError"];
+            };
+        };
+        /** @description The payment request */
+        PaymentRequestOne: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
             };
         };
         /** @description The account is not the one the plan was computed against. Nothing was applied. `current` is the plan as it computes now (null if it cannot be computed); review it and apply that one. */
@@ -5670,6 +6868,335 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    affiliates_list_programs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The memberships */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        programs: components["schemas"]["AffiliateMembership"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_list_earned_commissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The commissions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        commissions: components["schemas"]["AffiliateCommissionLine"][];
+                        totals: components["schemas"]["AffiliateCommissionTotal"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The membership */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AffiliateMembership"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_list: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["AffiliateStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The affiliates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        affiliates: components["schemas"]["StoreAffiliate"][];
+                        counts: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_list_commissions: {
+        parameters: {
+            query?: {
+                affiliateId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The commissions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        commissions: components["schemas"]["AffiliateCommissionLine"][];
+                        totals: components["schemas"]["AffiliateCommissionTotal"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_get_program: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The program */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AffiliateProgram"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_set_program: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AffiliateProgram"];
+            };
+        };
+        responses: {
+            /** @description The program as stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AffiliateProgram"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The affiliate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreAffiliate"] & {
+                        referrals: components["schemas"]["AffiliateReferral"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_set_commission: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    commission: components["schemas"]["AffiliateCommission"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The affiliate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreAffiliate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    affiliates_decide: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                affiliateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "approve" | "reject" | "disable";
+                };
+            };
+        };
+        responses: {
+            /** @description The affiliate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreAffiliate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    catalog_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The catalog as it stands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRead"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
     checkouts_create: {
         parameters: {
             query?: never;
@@ -6031,6 +7558,44 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    customers_create_lead: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    country?: string | null;
+                    email?: string | null;
+                    externalId: string;
+                    name?: string | null;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The customer */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
     customers_get: {
         parameters: {
             query?: never;
@@ -6189,6 +7754,47 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    links_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cancelUrl?: string | null;
+                    /** Format: uuid */
+                    optionId?: string;
+                    productId: components["schemas"]["ProductId"];
+                    /** Format: uuid */
+                    productVersionId?: string;
+                    successUrl?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLinkCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
     links_get_draft: {
         parameters: {
             query?: {
@@ -6334,6 +7940,33 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    payments_summarize: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sales of the period, per currency */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesSummary"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
     payments_get: {
         parameters: {
             query?: never;
@@ -6358,6 +7991,29 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    payouts_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Balances per currency and the latest payouts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["RateLimited"];
         };
     };
@@ -6570,6 +8226,261 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    receiving_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The registration status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivingStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_deploy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    files: {
+                        content: string;
+                        /** @enum {string} */
+                        encoding?: "utf8" | "base64";
+                        path: string;
+                    }[];
+                    site: string;
+                    spa?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The deploy; 202 while it is still uploading */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_deploy_template: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    page?: {
+                        sections: {
+                            type: string;
+                        }[];
+                        theme: Record<string, never>;
+                    };
+                    site: string;
+                    template: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The deploy; 202 while it is still uploading */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_get_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    sites_set_content: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                site: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    page: {
+                        sections: {
+                            type: string;
+                        }[];
+                        theme: Record<string, never>;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The deploy; 202 while it is still uploading */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
         };
     };
     subscriptions_list: {
