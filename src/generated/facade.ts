@@ -343,53 +343,6 @@ export class ReceivingResource {
 
 }
 
-export class SitesResource {
-  constructor(private readonly t: Transport) {}
-
-  /** GET /v1/sites (scope billing:read) */
-  list(...args: Args<"sites_list", CallOptions>): Promise<Result<"sites_list">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "GET", path: "/v1/sites", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** POST /v1/sites (scope billing:write) */
-  deploy(...args: Args<"sites_deploy", MutationOptions>): Promise<Result<"sites_deploy">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "POST", path: "/v1/sites", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** POST /v1/sites/from-template (scope billing:write) */
-  deployTemplate(...args: Args<"sites_deploy_template", MutationOptions>): Promise<Result<"sites_deploy_template">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "POST", path: "/v1/sites/from-template", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** GET /v1/sites/rules (scope billing:read) */
-  rules(...args: Args<"sites_rules", CallOptions>): Promise<Result<"sites_rules">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "GET", path: "/v1/sites/rules", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** GET /v1/sites/templates (scope billing:read) */
-  templates(...args: Args<"sites_templates", CallOptions>): Promise<Result<"sites_templates">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "GET", path: "/v1/sites/templates", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** GET /v1/sites/{site}/content (scope billing:read) */
-  getContent(...args: Args<"sites_get_content", CallOptions>): Promise<Result<"sites_get_content">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "GET", path: "/v1/sites/{site}/content", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-  /** PUT /v1/sites/{site}/content (scope billing:write) */
-  setContent(...args: Args<"sites_set_content", MutationOptions>): Promise<Result<"sites_set_content">> {
-    const [params, options] = args as [any, any];
-    return this.t.request({ method: "PUT", path: "/v1/sites/{site}/content", pathParams: params?.path, query: params?.query, headers: params?.headers, body: params?.body, ...options }) as any;
-  }
-
-}
-
 export class SubscriptionsResource {
   constructor(private readonly t: Transport) {}
 
@@ -474,7 +427,6 @@ export interface Resources {
   payouts: PayoutsResource;
   products: ProductsResource;
   receiving: ReceivingResource;
-  sites: SitesResource;
   subscriptions: SubscriptionsResource;
   usage: UsageResource;
   webhooks: WebhooksResource;
@@ -494,7 +446,6 @@ export function buildResources(t: Transport): Resources {
     payouts: new PayoutsResource(t),
     products: new ProductsResource(t),
     receiving: new ReceivingResource(t),
-    sites: new SitesResource(t),
     subscriptions: new SubscriptionsResource(t),
     usage: new UsageResource(t),
     webhooks: new WebhooksResource(t),
@@ -889,69 +840,6 @@ export const OPERATIONS = [
     "httpMethod": "GET",
     "path": "/v1/receiving",
     "scope": "account:admin"
-  },
-  {
-    "operationId": "sites_list",
-    "tag": "sites",
-    "property": "sites",
-    "method": "list",
-    "httpMethod": "GET",
-    "path": "/v1/sites",
-    "scope": "billing:read"
-  },
-  {
-    "operationId": "sites_deploy",
-    "tag": "sites",
-    "property": "sites",
-    "method": "deploy",
-    "httpMethod": "POST",
-    "path": "/v1/sites",
-    "scope": "billing:write"
-  },
-  {
-    "operationId": "sites_deploy_template",
-    "tag": "sites",
-    "property": "sites",
-    "method": "deployTemplate",
-    "httpMethod": "POST",
-    "path": "/v1/sites/from-template",
-    "scope": "billing:write"
-  },
-  {
-    "operationId": "sites_rules",
-    "tag": "sites",
-    "property": "sites",
-    "method": "rules",
-    "httpMethod": "GET",
-    "path": "/v1/sites/rules",
-    "scope": "billing:read"
-  },
-  {
-    "operationId": "sites_templates",
-    "tag": "sites",
-    "property": "sites",
-    "method": "templates",
-    "httpMethod": "GET",
-    "path": "/v1/sites/templates",
-    "scope": "billing:read"
-  },
-  {
-    "operationId": "sites_get_content",
-    "tag": "sites",
-    "property": "sites",
-    "method": "getContent",
-    "httpMethod": "GET",
-    "path": "/v1/sites/{site}/content",
-    "scope": "billing:read"
-  },
-  {
-    "operationId": "sites_set_content",
-    "tag": "sites",
-    "property": "sites",
-    "method": "setContent",
-    "httpMethod": "PUT",
-    "path": "/v1/sites/{site}/content",
-    "scope": "billing:write"
   },
   {
     "operationId": "subscriptions_list",
