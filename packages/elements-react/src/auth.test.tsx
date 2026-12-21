@@ -74,7 +74,7 @@ describe("Entrar com Infi", () => {
     window.dispatchEvent(
       new MessageEvent("message", {
         source: iframe.contentWindow,
-        origin: "https://app-sandbox.beinfi.com",
+        origin: "https://pay.beinfi.com",
         data: { __infi: "portal/v1", embedId, type: "sign_in" },
       }),
     );

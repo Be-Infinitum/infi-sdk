@@ -26,7 +26,7 @@ describe("elements", () => {
       </InfiProvider>,
     );
     const src = new URL(container.querySelector("iframe")!.src);
-    expect(src.origin).toBe("https://app-sandbox.beinfi.com");
+    expect(src.origin).toBe("https://pay.beinfi.com");
     expect(src.pathname).toContain("/loja/links/plink_abc");
     expect(src.searchParams.get("accent")).toBe("#ff0066");
   });
@@ -38,7 +38,7 @@ describe("elements", () => {
       </InfiProvider>,
     );
     const src = container.querySelector("iframe")!.src;
-    expect(src.startsWith("https://app.beinfi.com/embed/loja/portal?")).toBe(true);
+    expect(src.startsWith("https://pay.beinfi.com/embed/loja/portal?")).toBe(true);
     expect(src).not.toContain("bt_");
   });
 

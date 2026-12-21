@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCheckoutEmbed } from "./core.js";
 import { PROTOCOL } from "./protocol.js";
 
-const ORIGIN = "https://app-sandbox.beinfi.com";
+const ORIGIN = "https://pay.beinfi.com";
 const opts = { mode: "sandbox" as const };
 
 function mount(extra: Record<string, unknown> = {}) {

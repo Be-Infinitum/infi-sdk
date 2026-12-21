@@ -60,9 +60,10 @@ export interface EmbedUrlOptions {
 
 const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
-/** `links.urlFor` shape: `{appBase}/pay/{slug}/links/{token}`, live or sandbox. */
-const HREF_LINK = /^\/pay(?:\/sandbox)?\/([^/]+)\/links\/([^/?#]+)$/;
-const HREF_INVOICE = /^\/pay(?:\/sandbox)?\/([^/]+)\/invoices\/([^/?#]+)$/;
+/** A hosted-checkout URL: `{checkout host}(/sandbox)/{slug}/links|invoices/{id}`,
+ *  or the dashboard's old `{app host}/pay(/sandbox)/…`, which merchants pasted
+ *  before the checkout had its own host. Group 1 marks the old form. */
+const HREF = /^(\/pay)?(?:\/sandbox)?\/([^/]+)\/(links|invoices)\/([^/?#]+)$/;
 
 export class InvalidEmbedUrlError extends Error {
   constructor(message: string) {
@@ -91,12 +92,14 @@ function color(value: string | undefined, field: string): string | undefined {
   return value.trim();
 }
 
-/** Pull `{ slug, linkToken | invoiceId, appUrl }` out of a hosted-checkout URL. */
+/** Pull `{ slug, linkToken | invoiceId, appUrl }` out of a hosted-checkout URL.
+ *  `appUrl` is the href's own origin only when it is the checkout host: an old
+ *  `/pay/…` href names the dashboard, which now only redirects. */
 export function parseCheckoutHref(href: string): {
   slug: string;
   linkToken?: string;
   invoiceId?: string;
-  appUrl: string;
+  appUrl?: string;
 } {
   let parsed: URL;
   try {
@@ -105,17 +108,16 @@ export function parseCheckoutHref(href: string): {
     throw new InvalidEmbedUrlError(`href is not a URL: ${JSON.stringify(href)}.`);
   }
 
-  const link = HREF_LINK.exec(parsed.pathname);
-  if (link?.[1] && link[2]) {
-    return { slug: decodeURIComponent(link[1]), linkToken: decodeURIComponent(link[2]), appUrl: parsed.origin };
+  const match = HREF.exec(parsed.pathname);
+  if (!match?.[2] || !match[4]) {
+    throw new InvalidEmbedUrlError(
+      `href must look like /{slug}/links/{token} or /{slug}/invoices/{id}; got ${parsed.pathname}.`,
+    );
   }
-  const invoice = HREF_INVOICE.exec(parsed.pathname);
-  if (invoice?.[1] && invoice[2]) {
-    return { slug: decodeURIComponent(invoice[1]), invoiceId: decodeURIComponent(invoice[2]), appUrl: parsed.origin };
-  }
-  throw new InvalidEmbedUrlError(
-    `href must look like /pay/{slug}/links/{token} or /pay/{slug}/invoices/{id}; got ${parsed.pathname}.`,
-  );
+  const slug = decodeURIComponent(match[2]);
+  const id = decodeURIComponent(match[4]);
+  const appUrl = match[1] ? undefined : parsed.origin;
+  return match[3] === "links" ? { slug, linkToken: id, appUrl } : { slug, invoiceId: id, appUrl };
 }
 
 /**

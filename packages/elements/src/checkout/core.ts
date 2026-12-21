@@ -11,7 +11,7 @@ import {
   type PaymentMethod,
   type ParentToEmbed,
 } from "./protocol.js";
-import { resolveAppBase, type CheckoutMode } from "./hosts.js";
+import type { CheckoutMode } from "./hosts.js";
 import { buildEmbedUrl, type EmbedSource, type EmbedUrlOptions } from "./url.js";
 
 export interface CheckoutEmbedCallbacks {
@@ -134,13 +134,15 @@ export function createCheckoutEmbed(
   options: CreateCheckoutEmbedOptions,
 ): CheckoutEmbedHandle {
   const embedId = randomId();
-  const expectedOrigin = resolveAppBase(options.mode, options.appUrl);
   const parentOrigin = globalThis.location?.origin ?? "";
 
   // Resolved here, not in buildEmbedUrl (pure): the frame cannot see the
   // site's <html lang>, so the site's language travels in the URL.
   const locale = resolveLocale(options.locale);
   const src = buildEmbedUrl(source, { ...options, locale, theme: detectColorScheme(options.theme), embedId, parentOrigin });
+  // The frame's own origin, read from the src it loads: an href picks its host,
+  // so a host resolved apart from it could disagree and drop every message.
+  const expectedOrigin = new URL(src).origin;
 
   const iframe = document.createElement("iframe");
   iframe.src = src;

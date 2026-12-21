@@ -8,7 +8,7 @@ import { CHECKOUT_PROTOCOL as PROTOCOL } from "@beinfi/elements";
 // never loads here (see vitest.config), so the handshake is faked with the same
 // shape a real frame sends — including the embedId the core put in the src,
 // because a message without it is correctly ignored.
-const ORIGIN = "https://app-sandbox.beinfi.com";
+const ORIGIN = "https://pay.beinfi.com";
 
 function announceState(state: "loading" | "ready" | "disabled") {
   const iframe = document.querySelector("iframe");

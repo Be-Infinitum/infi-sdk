@@ -9,11 +9,13 @@
 
 export type CheckoutMode = "sandbox" | "live";
 
-export const SANDBOX_APP_BASE = "https://app-sandbox.beinfi.com";
-export const LIVE_APP_BASE = "https://app.beinfi.com";
+/** The checkout's own host (ADR 0112 in the monorepo). One deployment serves
+ *  both modes: the path prefix below, not the host, picks the API. */
+export const SANDBOX_APP_BASE = "https://pay.beinfi.com";
+export const LIVE_APP_BASE = "https://pay.beinfi.com";
 
 /** Resolve the host serving the embed, honoring an explicit override for local
- *  development against the frontend on :4003. */
+ *  development against the checkout on :3010. */
 export function resolveAppBase(mode: CheckoutMode, override?: string): string {
   if (override) return override.replace(/\/$/, "");
   return mode === "live" ? LIVE_APP_BASE : SANDBOX_APP_BASE;
