@@ -227,7 +227,7 @@ export interface paths {
         put?: never;
         /**
          * Open a checkout for one buyer
-         * @description Enrolls the customer on the product by `customer.externalId` and opens the product's invoice for them, as `POST /billing/products/{productID}/invoices` does, without mailing anyone. Send the buyer to `url`, the hosted pay page, then read the result with `checkouts_get` or a webhook. `amount` and `currency` override the product's published price; without a price on the product, `amount` is required. The `Idempotency-Key` makes a retry answer the same checkout.
+         * @description Enrolls the customer on the product by `customer.externalId` and opens what they pay, without mailing anyone. Send the buyer to `url`, the hosted pay page, then read the result with `checkouts_get` or a webhook. A product whose default option renews starts a subscription, as a payment link does, with everything the option sells: the fee, its free trial, the credits of each cycle and the usage. It takes effect when the buyer pays, and an unpaid one closes (`void`) after 24 hours. Any other product is one invoice, where `amount` and `currency` override the published price and `amount` is required when there is none. The `Idempotency-Key` makes a retry answer the same checkout. A buyer who already had the product's free trial answers 409 `trial_already_used`.
          */
         post: operations["checkouts_create"];
         delete?: never;
@@ -309,7 +309,7 @@ export interface paths {
         put?: never;
         /**
          * Plan a company document (writes nothing)
-         * @description Diffs the document against the account and answers the plan, in business language (`Accept-Language`: pt-BR or en). `planHash` is the token for `config_apply`, also the `ETag`. Nothing is written, so no `Idempotency-Key`.
+         * @description Diffs the document against the account and answers the plan, in business language (`Accept-Language`: pt-BR or en). `planHash` is the token for `config_apply`, also the `ETag`. Nothing is written, so no `Idempotency-Key`. A price apply could not publish (no amount, `usage` that charges no meter, `prepaid` with neither credits nor a meter) is refused with 422.
          */
         post: operations["config_plan"];
         delete?: never;
@@ -329,7 +329,7 @@ export interface paths {
         put?: never;
         /**
          * Mint a portal token for one of your customers (server side, sk_ only)
-         * @description For stores with their own login. One hour; the element renews it through your getToken(). `portal:read` (default) never acts; `portal:write` acts without Infi's code, on your responsibility, and needs a key with `billing:write`. A dashboard session or a `pk_` is refused (403 `secret_key_required`). Never creates the customer.
+         * @description For stores with their own login. One hour; the element renews it through your getToken(). `portal:read` (default) never acts; `portal:write` acts without Infi's code, on your responsibility, and needs a key with `billing:write`. A dashboard session or a `pk_` is refused (403 `secret_key_required`). Never creates the customer. The token is not stored, so a retry with the same Idempotency-Key mints another one.
          */
         post: operations["customer_sessions_create"];
         delete?: never;
@@ -982,7 +982,7 @@ export interface paths {
         put?: never;
         /**
          * Subscribe a URL to events
-         * @description Adds the endpoint, or changes the events of one `config_apply` created, in one call: it plans and applies the account's company document plus this endpoint, so nothing else moves. On sandbox it applies: 201 with the signing `secret`, shown once (200 without a secret when only the events changed). On live (ADR 0070) it only records a proposal: 202 with the `approvalUrl` where a person approves it, and nothing is applied. An endpoint already subscribed with these events answers 200 `unchanged`. A URL that exists but was not created by config answers 409 `webhook_unmanaged`; nothing is applied. If the account keeps changing while the call plans and applies (other products or endpoints written at the same moment), it plans again from the new state a few times and then answers 503 `account_busy`; nothing is applied and the same call can be sent again.
+         * @description Adds the endpoint, or changes the events of one `config_apply` created, in one call: it plans and applies the account's company document plus this endpoint, so nothing else moves. On sandbox it applies: 201 with the signing `secret`, shown once and left out of the replay of a retry (200 without a secret when only the events changed). On live (ADR 0070) it only records a proposal: 202 with the `approvalUrl` where a person approves it, and nothing is applied. An endpoint already subscribed with these events answers 200 `unchanged`. A URL that exists but was not created by config answers 409 `webhook_unmanaged`; nothing is applied. If the account keeps changing while the call plans and applies (other products or endpoints written at the same moment), it plans again from the new state a few times and then answers 503 `account_busy`; nothing is applied and the same call can be sent again.
          */
         post: operations["webhooks_subscribe"];
         delete?: never;
@@ -1064,6 +1064,8 @@ export interface components {
             createdAt: string;
             /** @example 2026-11-01 */
             cycle: string;
+            /** @description Where the payout goes, or went, even when removed since; null while it names none. */
+            destination: components["schemas"]["AccountPayoutDestination"] | null;
             /** @example 1.98 */
             fee: string | null;
             /** @example 5.08937 */
@@ -1115,6 +1117,21 @@ export interface components {
             transfer: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        AccountPayoutDestination: {
+            /** @example …3000 */
+            accountMask: string;
+            /** @enum {string|null} */
+            asset: "usdt" | "usdc" | null;
+            /**
+             * @description The bank account's currency; a wallet's is USD.
+             * @example EUR
+             */
+            currency: string;
+            /** @enum {string} */
+            kind: "bank" | "wallet";
+            /** @enum {string|null} */
+            network: "tron" | "base" | "solana" | "ethereum" | "polygon" | "arbitrum" | null;
         };
         AccountPayoutsView: {
             brlTerms: {
@@ -1276,7 +1293,7 @@ export interface components {
              * @description Up to two decimals; a percent is above 0 and up to 100
              * @example 30
              */
-            value: string;
+            value: components["schemas"]["DecimalInput"];
         };
         AffiliateCommissionLine: {
             /** @description The affiliate Account's name */
@@ -1564,7 +1581,7 @@ export interface components {
             productsHasMore: boolean;
         };
         Checkout: {
-            /** @description The affiliate the sale is attributed to */
+            /** @description The affiliate the sale is attributed to, when one was. */
             affiliateCode?: string;
             amountDue: string;
             cancelUrl?: string;
@@ -1579,7 +1596,7 @@ export interface components {
             /** @description Charge attempts, newest first. Empty on creation. */
             payments: components["schemas"]["Payment"][];
             productId?: components["schemas"]["ProductId"];
-            /** @description The invoice's own status (`open`, `paid`, `void`, ...). There is no checkout status of its own. */
+            /** @description The invoice's own status (`open`, `paid`, `void`, ...). The first payment of a subscription is `pending` until it is made. There is no checkout status of its own. */
             status: string;
             successUrl?: string;
             total: string;
@@ -1628,16 +1645,16 @@ export interface components {
              * @enum {string}
              */
             surface?: "embed";
-            /** @description The buyer ticked the page's `withdrawalWaiver`: they ask for the digital content at once and acknowledge that it ends the statutory right of withdrawal (plan 6f). Required on every UK sale but the payment of a renewal: without it the charge answers 422 `withdrawal_waiver_required` before anything is frozen or sent to Stripe. The Order records the version, the words and the IP, and the receipt e-mail repeats them. */
+            /** @description The buyer clicked the pay button labelled with the page's `withdrawalWaiver.buttonLabel`: they ask for the digital content at once and acknowledge that it ends the statutory right of withdrawal (plan 6f). A charge without it opens (or reads back) the payment and records nothing; the page sends the same charge again with it from the button's click, before confirming with Stripe, and gets the same session back. The Order records the version, the words and the IP once, and the receipt e-mail repeats them. */
             withdrawalWaiver?: boolean;
         };
         CheckoutCreateRequest: {
             /** @description Attributes the sale to an approved affiliate of your open affiliate program: the code they share as `?aff=`. A code that names none is ignored, never refused; the answer's `affiliateCode` says what was kept. */
             affiliateCode?: string;
-            /** @description A decimal string; overrides the product's published price. */
-            amount?: string;
+            /** @description A decimal string; overrides the product's published price. A product that renews is charged its own price: another amount answers 422. */
+            amount?: components["schemas"]["DecimalInput"];
             cancelUrl?: string;
-            /** @description ISO 4217; defaults to the product's currency. */
+            /** @description ISO 4217; defaults to the product's currency. A product that renews takes no other. */
             currency?: string;
             customer: {
                 email?: string;
@@ -1697,6 +1714,7 @@ export interface components {
              * @enum {string}
              */
             status: "requires_input" | "requires_payment" | "payment_pending" | "paid" | "payment_unknown" | "expired" | "canceled" | "failed";
+            /** @description What the charge asks for today, as `totals.total` of LinkCheckoutSession: the session's coupon already taken off, zero on a free trial or a usage option. While the purchase cannot take a payment (no buyer country yet, for one), the option's price. */
             total?: {
                 /** @description Decimal string. */
                 amount: string;
@@ -1727,7 +1745,7 @@ export interface components {
         };
         CheckoutRecovery: {
             buyerCountry?: string;
-            /** @description The coupon the second reminder offered, still applicable. */
+            /** @description The coupon the second reminder offered, still applicable; otherwise the one the session holds while it has no Order. */
             couponCode?: string;
             email?: string;
             /** @description False when the checkout closed (paid, expired) or no reminder went to it. */
@@ -1805,6 +1823,16 @@ export interface components {
             paymentId: components["schemas"]["PaymentId"];
             publishableKey: string;
         };
+        /** @description The coupon a payment-link session holds, or the one its Order was priced with. Absent when there is none. `totals` already count it. */
+        CheckoutSessionCoupon: {
+            /** @example PROMO10 */
+            code: string;
+            /**
+             * @description What it takes off today's total; 0.00 when nothing is due today.
+             * @example 10.00
+             */
+            discount: string;
+        };
         /** @description Totals of a UK Ltd sale. Prices include tax (ADR 0021): `total` is what the buyer pays, before and after payment. `provisional` before payment: Stripe Tax finds the tax inside the price on the hosted page, from the buyer's location, so `tax` is null and `subtotal` equals `total`. `final` once paid: `subtotal` is the sale excluding tax and `tax` the part of the total that was tax. */
         CheckoutTotals: {
             /** @description Purchase country for direct collection or country established by Stripe Tax for final UK totals. */
@@ -1830,7 +1858,7 @@ export interface components {
             /** @description On live: where a person approves the proposal. It carries `?mode=live`, so the dashboard opens on the deployment the revision lives on. */
             approvalUrl?: string;
             revision: components["schemas"]["CompanyConfigRevision"];
-            /** @description Signing secrets of the endpoints this apply created, shown once. */
+            /** @description Signing secrets of the endpoints this apply created, shown once. A retry with the same Idempotency-Key answers without them; rotate the endpoint's secret if the first response was lost. */
             secrets?: {
                 secret: string;
                 url: string;
@@ -1931,7 +1959,7 @@ export interface components {
         };
         /** @description ISO 4217 code. */
         CompanyCurrency: string;
-        /** @description A decimal number as a string; money is never a float. */
+        /** @description A decimal number as a string; money is never a float. No exponent, at most 22 digits before the point. */
         CompanyDecimal: string;
         /** @description Company as code (ADR 0025): the catalog and webhooks a tenant declares. POST /config/plan diffs it against the tenant; POST /config/apply applies the plan. Keys are identity: a product by key, a meter by key within its product, a webhook by URL. Money, identity, payout setup and secrets never go here. */
         CompanyDocument: {
@@ -2018,7 +2046,7 @@ export interface components {
              */
             drawsFrom?: string | null;
             /** @description Wallet units drawn per metered unit: a positive decimal string with at most 8 decimal places. 1 means the meter draws its own wallet one for one. */
-            factor: string;
+            factor: components["schemas"]["DecimalInput"];
             /**
              * Format: uuid
              * @description A meter on this product.
@@ -2056,7 +2084,7 @@ export interface components {
             duration: "once" | "repeating" | "forever";
             durationInCycles?: number | null;
             maxRedemptions?: number | null;
-            percentOff: string;
+            percentOff: components["schemas"]["DecimalInput"];
             /** Format: date-time */
             redeemBy?: string | null;
         };
@@ -2116,7 +2144,7 @@ export interface components {
         };
         CreateProductInvoiceRequest: {
             /** @description Override; defaults to the product's published base price. */
-            amount?: string | null;
+            amount?: components["schemas"]["DecimalInput"] | null;
             cancelUrl?: string | null;
             currency?: string;
             customer: {
@@ -2136,9 +2164,11 @@ export interface components {
         CreateProductRequest: {
             /** @description This product's own accent, over the business theme (link > product > business). "" clears it on a write; null inherits. */
             accentColor?: string | null;
-            basePrice?: string | null;
+            basePrice?: components["schemas"]["DecimalInput"] | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
+            /** @description The least a usage or subscription price bills per period. "" or "0" is none. */
+            commitmentAmount?: components["schemas"]["DecimalInput"] | null;
             /**
              * @description Always USD (ADR 0088); another currency answers 422 price_currency_must_be_usd.
              * @default USD
@@ -2148,21 +2178,36 @@ export interface components {
             description?: string | null;
             /** @description Absent leaves the FAQ; an empty list clears it. */
             faq?: components["schemas"]["ProductFAQ"][];
+            /** @description Units the first price credits, each cycle or on payment. */
+            grants?: components["schemas"]["VersionGrant"][];
             /** @description Refund window: a buyer's refund asked from the portal inside it is automatic; after it, the store decides. 7 (the CDC floor) when absent. */
             guaranteeDays?: number;
-            /** @description Stable per-tenant natural key. Creating twice with the same key returns the same product rather than failing; pricing that differs from its current version is refused with 422 (`pricing_immutable`). */
+            /** @description Stable per-tenant natural key. Creating twice with the same key returns the same product rather than failing. Once the product was published, its price is only compared: pricing that differs from what its first price option sells is refused with 422 (`pricing_immutable`), and a newer draft is neither compared nor published. */
             key?: string | null;
             /** @description Absent leaves the media; an empty list clears them. */
             media?: components["schemas"]["ProductMedia"][];
+            /** @description Meters to define on the product, for `usage` and `grants` to name. */
+            meters?: components["schemas"]["InlineMeterSpec"][];
             name: string;
             /** @description Absolute http(s) URL the buyer lands on after paying. A link's own successUrl wins over it. "" clears it. */
             postPurchaseRedirectUrl?: string | null;
+            /** @description The name of the first price option, "Mensal" for one. "Preço" when absent. */
+            priceName?: string;
             /** @enum {string} */
             pricingModel: "subscription" | "one_time" | "usage" | "prepaid";
+            /**
+             * @description Put the product on sale with this price, in the same request.
+             * @default false
+             */
+            publish: boolean;
             /** @description The buy button's words. "" goes back to the element's default. */
             purchaseButtonText?: string | null;
+            /** @description A free trial of 1 to 90 days, for a subscription only. 0 is none. */
+            trialDays?: number;
             /** @enum {string} */
             type?: "agent" | "item";
+            /** @description The price of each meter the first price charges, for a usage or subscription product. */
+            usage?: components["schemas"]["MeterUsagePrice"][];
         };
         CreatedApiKey: components["schemas"]["ApiKey"] & {
             /** @description The raw secret, returned only once at creation. */
@@ -2194,6 +2239,16 @@ export interface components {
             stage: "lead" | "converted";
             /** @description CPF/CNPJ. */
             taxId?: string | null;
+        };
+        CustomerBookEntry: components["schemas"]["Customer"] & {
+            /**
+             * Format: date-time
+             * @description Null for who never bought.
+             */
+            lastPurchaseAt: string | null;
+            paid: components["schemas"]["CustomerPaid"];
+            /** @description What they bought, the product of the filter first, then the latest. */
+            products: components["schemas"]["CustomerProduct"][];
         };
         /** @description Body of customer.converted. A confirmed payment converted this tenant customer. Emitted once on the lead-to-converted transition in the same transaction. Refunds and cancellation do not demote the customer. A merge may carry a historical conversion whose exact time is unknown. */
         CustomerConvertedData: {
@@ -2232,6 +2287,35 @@ export interface components {
             nextCursor: string | null;
             summary: components["schemas"]["CustomerSummary"];
         };
+        /** @description What a customer paid less what was given back, one entry per currency and never added up; the latest purchase's currency first. A currency given back whole is left out, unless it is the only one: then "0.00". Empty for who never paid. */
+        CustomerPaid: {
+            /** @example 139.00 */
+            amount: string;
+            /** @example USD */
+            currency: string;
+        }[];
+        CustomerProduct: {
+            id: components["schemas"]["ProductId"];
+            name: string;
+        };
+        CustomerPurchase: {
+            /** @description What the purchase cost. */
+            amount: string;
+            currency: string;
+            invoiceId: components["schemas"]["InvoiceId"];
+            /** Format: date-time */
+            paidAt: string;
+            /** @description Null for `paid_outside`. */
+            paymentId: components["schemas"]["PaymentId"] | null;
+            products: components["schemas"]["CustomerProduct"][];
+            /** @description How much of it went back, a lost dispute included. */
+            refunded: string;
+            /**
+             * @description `paid_outside`: the merchant marked the invoice as paid outside Infi.
+             * @enum {string}
+             */
+            status: "paid" | "partially_refunded" | "refunded" | "charged_back" | "paid_outside";
+        };
         /**
          * @description Single-read customer view: the enrollment, every balance it holds, live subscriptions, and current-period usage.
          *     BREAKING (ADR 0054): `credit` is replaced by `balances`. It reported one hardcoded pool, and there is no default balance any more — a balance belongs to a declared meter, so the response names each one.
@@ -2268,6 +2352,11 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        /**
+         * @description An amount, rate or quantity a request carries: a plain decimal string. No exponent (`1e2`), at most 22 digits before the point and 100 characters; anything else is 422 on the field.
+         * @example 150.00
+         */
+        DecimalInput: string;
         DelegatedAccessConsentInput: {
             /** @enum {integer} */
             policyVersion: 1;
@@ -2350,7 +2439,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             meter: string;
-            /** @description Decimal string */
+            /** @description Decimal string, what the grant still holds. */
             remaining: string;
         };
         ExpiringCreditList: {
@@ -2409,16 +2498,12 @@ export interface components {
             /** Format: date-time */
             timestamp?: string | null;
             /** @description Decimal string. */
-            value?: string | null;
+            value?: components["schemas"]["DecimalInput"] | null;
         } & (unknown | unknown);
         FacadeWebhookEndpoint: {
             events: string[];
             isActive: boolean;
             url: string;
-        };
-        FloatMetric: {
-            delta: number;
-            value: number;
         };
         /** @enum {string} */
         FxCurrency: "USD" | "BRL" | "EUR" | "GBP";
@@ -2476,12 +2561,12 @@ export interface components {
             /** @description Tiers for tiered/volume/package, validated as on createPrice. */
             tiers?: components["schemas"]["PriceTier"][];
             /** @description Decimal string. */
-            unitAmount?: string | null;
+            unitAmount?: components["schemas"]["DecimalInput"] | null;
         };
         /** @description A product defined inline on a link create, resolved by its natural `key`. A new key creates the product; a known key reuses it, and pricing that differs from the current version publishes a NEW version. That bump is safe because the link created here pins the version it got, so links already in circulation keep selling what they advertised. */
         InlineProductSpec: {
             /** @description Decimal string. Money never crosses the wire as a float. */
-            basePrice?: string | null;
+            basePrice?: components["schemas"]["DecimalInput"] | null;
             /**
              * @description Required for subscription/prepaid, optional for usage, forbidden for one_time.
              * @enum {string|null}
@@ -2633,9 +2718,19 @@ export interface components {
             kind: "preserved";
             payment?: components["schemas"]["Payment"];
         };
-        /** @description Body of invoice.voided and invoice.uncollectible. */
+        /** @description Body of invoice.voided and invoice.uncollectible. The optional fields come only with an invoice.uncollectible Infi raised itself, for a bill unpaid long past its due date. */
         InvoiceRefData: {
+            currency?: string;
+            /** @description The subscriptions that ended with this bill. Absent when it ended none: a one-off bill, or subscriptions already canceled. */
+            endedSubscriptionIds?: components["schemas"]["SubscriptionId"][];
             invoiceId: components["schemas"]["InvoiceId"];
+            /**
+             * @description Why Infi gave the bill up.
+             * @enum {string}
+             */
+            reason?: "past_due";
+            /** @description Decimal string. What was given up. */
+            total?: string;
         };
         /** @description One key as a person holds it, every grant folded. `past_due` still has access, with a warning. `since` is when the earliest live grant started. */
         KeyAccess: {
@@ -2724,7 +2819,7 @@ export interface components {
             license_key: string;
         };
         LicenseAnswer: {
-            /** @description Lemon Squeezy's sentence */
+            /** @description Lemon Squeezy's sentence, or null */
             error: string | null;
             /** @description Infi's stable code: license_key_not_found, license_instance_not_found, license_key_disabled, license_key_expired, license_activation_limit, license_key_required, license_instance_name_required, license_instance_id_required, license_keys_not_available */
             error_code?: string;
@@ -2793,6 +2888,9 @@ export interface components {
             /** @description The stored country; a resumed materialized purchase preserves its original value. */
             buyerCountry?: string;
             cardEnabled: boolean;
+            coupon?: components["schemas"]["CheckoutSessionCoupon"];
+            /** @description Reads the purchase's download once it is paid, sent back as `X-Checkout-Download-Secret`. Only on the 201 that opened the session, never on a resumed one; keep it in the page's memory. */
+            downloadSecret?: string;
             /** Format: date-time */
             expiresAt: string;
             legalSeller?: components["schemas"]["LegalSellerView"];
@@ -2800,11 +2898,14 @@ export interface components {
             moonpay?: components["schemas"]["MoonPayCheckout"];
             paymentOptions: components["schemas"]["PublicPaymentOption"][];
             product: components["schemas"]["PaymentLinkProduct"];
+            /** @description The session's Order, once a first charge made it. What the session sells, its coupon and its price are then fixed. */
+            purchaseId?: components["schemas"]["InvoiceId"];
             /** Format: uuid */
             sessionId: string;
             /** @enum {string} */
             status: "open" | "processing" | "completed" | "expired";
             testMode: boolean;
+            /** @description What the charge asks for today, with the session's coupon already taken off: zero on a free trial or a usage option. Once the Order exists, the Order's own. */
             totals?: components["schemas"]["CheckoutTotals"];
             /**
              * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
@@ -2824,7 +2925,10 @@ export interface components {
             currency: string;
             /** @example 10.00 */
             discount: string;
-            /** @example 100.00 */
+            /**
+             * @description What is due today before the coupon; 0.00 on a free trial or a usage option.
+             * @example 100.00
+             */
             subtotal: string;
             /**
              * @description What the buyer will be charged.
@@ -2847,6 +2951,35 @@ export interface components {
             paymentId?: components["schemas"]["PaymentId"];
             /** @enum {string} */
             status: "open" | "processing" | "completed" | "expired";
+        };
+        LinkPerformance: {
+            daily: {
+                [key: string]: {
+                    sales: number;
+                    visits: number;
+                };
+            };
+            links: {
+                [key: string]: {
+                    buyers: number;
+                    converted: number;
+                    gross: {
+                        [key: string]: string;
+                    };
+                    sales: number;
+                    visits: number;
+                };
+            };
+            recent: {
+                amount: string;
+                currency: string;
+                email: string | null;
+                invoiceId: components["schemas"]["InvoiceId"];
+                /** Format: date-time */
+                paidAt: string;
+            }[];
+            /** Format: date */
+            since: string;
         };
         Meter: {
             /**
@@ -2881,9 +3014,30 @@ export interface components {
             meter: string;
             /** Format: uuid */
             meterId: string;
+            /** @description What corrections took off bills already charged and no later bill gave back yet. Each next bill of the subscription takes off as much of it as it can hold, down to zero. It does not depend on `from` and `to`, and stays here when the subscription ends first. Absent when there is none. */
+            pendingCredit?: {
+                amount: string;
+                currency: string;
+            };
             totalAmount?: string | null;
             totalValue: string;
             unit: string;
+            /** @description The part of `totalValue` no bill will charge. It happened while no subscription of the customer was in force to carry it (before a payment, in a pause, after the end, or under a subscription that sells no usage), or the subscription that carried it was canceled before billing it, late usage included. Below zero it is a correction that came after the end. Absent when there is none. */
+            withoutSubscription?: string;
+        };
+        /** @description The price of one of the product's meters, by the meter's name. */
+        MeterUsagePrice: {
+            dimensions?: components["schemas"]["PriceDimensions"];
+            /** @description The `name` of a meter of the product. */
+            meter: string;
+            /** @enum {string} */
+            model: "per_unit" | "tiered" | "volume" | "package";
+            /** @description Bands for tiered, volume and package ({upTo, unitAmount, flatAmount, size}). */
+            tiers?: {
+                [key: string]: unknown;
+            }[];
+            /** @description Decimal string, for per_unit. */
+            unitAmount?: components["schemas"]["DecimalInput"] | null;
         };
         MfaConfirmResult: {
             device: components["schemas"]["MfaDevice"];
@@ -2957,8 +3111,11 @@ export interface components {
             eligibility: components["schemas"]["MorEligibility"];
             /** @description The identity verification; status is null until the registration is submitted. */
             kyc: {
-                /** @enum {string|null} */
-                status: "skipped" | "pending" | "passed" | "failed" | null;
+                /**
+                 * @description `waived`: submitted with an access code, no verification ran (ADR 0063, amended 2026-12-15).
+                 * @enum {string|null}
+                 */
+                status: "skipped" | "pending" | "passed" | "failed" | "waived" | null;
             };
             /** @description A lower price for a while: `marginPercent` replaces the agreement's percentage on Orders frozen between `startsAt` and `endsAt`; the fixed amount stays the agreement's. A referred Account gets 6% for 12 months from its approval (`reason` referral, ADR 0083); the launch offer of ADR 0080 (`launch_2027`) is history. Null when the Account has none; `active` is false once it ended or was revoked. */
             marginOffer: {
@@ -2975,6 +3132,13 @@ export interface components {
             policy: components["schemas"]["MorPolicy"];
             /** @description The Account's own registration, documents included; null until it registers. */
             registration: components["schemas"]["MorRegistration"] | null;
+            /** @description What the Account typed since and has not completed, newer than `registration`; null when nothing is waiting. */
+            registrationDraft: components["schemas"]["MorRegistrationDraft"] | null;
+            /**
+             * Format: int64
+             * @description Goes up on every write of the registration, its draft and what the Account sells. Send it back in `If-Match` when saving.
+             */
+            registrationVersion: number;
             seller: components["schemas"]["MorSeller"] | null;
         };
         MorAgreement: {
@@ -3016,7 +3180,7 @@ export interface components {
             currency: string;
             /** @enum {string} */
             entityType: "individual" | "company";
-            /** @description Every kind the Account sells. A prohibited kind among them blocks. */
+            /** @description Every kind the Account sells. A prohibited kind among them blocks; none takes the answer back. */
             sells: ("digital_downloads" | "software_saas" | "ai_agents" | "courses_training" | "memberships_community" | "productized_services" | "physical_goods" | "regulated_services" | "adult" | "gambling" | "crypto_investments" | "money_gift_cards" | "resale_without_rights")[];
         };
         MorEligibilityIssue: {
@@ -3084,7 +3248,10 @@ export interface components {
             country: string;
             /** @description What the business does and sells. */
             description?: string;
+            /** @description Empty only with `documentPending` (a company still being opened); otherwise 3 to 40 characters. */
             document: string;
+            /** @description A company still being opened, with no document yet (ADR 0063, amended 2026-12-15). `document` is then empty. Such a registration is submitted only with an access code (422 `document` otherwise); Infi's team fills the document in later. Omitted when false. */
+            documentPending?: boolean;
             /** @description Contact e-mail of a registration saved before 2026-11-18; no longer asked. */
             email?: string;
             /** @enum {string} */
@@ -3095,7 +3262,50 @@ export interface components {
             /** @description Where it sells: a site, a social profile or an Infi page. One typed without a scheme gets https. */
             website?: string;
         };
+        /** @description A registration still being filled in; every field is optional and kept as typed. */
+        MorRegistrationDraft: {
+            /** @description ISO 3166-1 alpha-2 */
+            country?: string;
+            description?: string;
+            document?: string;
+            documentPending?: boolean;
+            /** @enum {string} */
+            entityType?: "individual" | "company";
+            legalName?: string;
+            /**
+             * @description The question the person stopped at, where the screen resumes.
+             * @enum {string}
+             */
+            step?: "who" | "details" | "business";
+            storeName?: string;
+            website?: string;
+        };
+        /** @description One refund or bank dispute of a sale and what it cost the Account, as the book recorded it. Amounts are in the sale's currency, except `disputeFee`. */
+        MorSaleReturn: {
+            /** @description What goes back to the buyer, or what they dispute. */
+            amount: string;
+            /** Format: date-time */
+            at: string;
+            /** @description The part of Stripe's fee on the sale that stays with the Account (ADR 0020, 0023), inside `taken`. Null until Stripe reports the fee. */
+            cardFee: string | null;
+            /** @description What Stripe charged for the dispute, won or lost, apart from `taken`. Null on a refund, and until Stripe reports it. */
+            disputeFee: string | null;
+            disputeFeeCurrency: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "refund" | "dispute";
+            /**
+             * @description A refund is `pending` until the provider confirms it, then `done`, or `failed` when no later refund replaced it. A dispute is `open` until the bank decides it: `won` or `lost` by the Account.
+             * @enum {string}
+             */
+            status: "pending" | "done" | "failed" | "open" | "won" | "lost";
+            /** @description What left the Account's balance for it: its share of the sale and `cardFee`. 0.00 while a refund is pending and once a dispute is won. Null when the sale never entered the balance. */
+            taken: string | null;
+        };
         MorSaleSplit: {
+            /** @description What the buyer paid */
+            charged: string;
             /** @description What the sale's affiliate earned, out of what the Account is owed; 0.00 without one. */
             commission: string;
             /**
@@ -3103,7 +3313,7 @@ export interface components {
              * @description When that condition ends.
              */
             conditionEndsAt?: string | null;
-            /** @description What the Account is owed for the sale */
+            /** @description What the Account is owed for the sale, after the affiliate's commission. */
             consideration: string;
             currency: string;
             /**
@@ -3112,16 +3322,32 @@ export interface components {
              */
             feeCondition?: "referral" | "negotiated" | "launch_2027" | null;
             held: boolean;
+            /** @description `net` less everything `returns` took: what the Account has of the sale today, paid out or not. Negative when the sale left the Account owing. Null while `net` or any part of it is unknown. A dispute fee charged in another currency is not in it. */
+            keptNow: string | null;
             /** @description Infi's margin. */
             margin: string;
-            /** @description The percentage the sale was booked at (ADR 0084). */
+            /** @description The fixed part of `margin`; the rest is `marginPercent` of `charged`. Null when the fee has none, or was capped at the sale and the two no longer add up to it. */
+            marginFixed: string | null;
+            /** @description The percentage the sale was booked at (ADR 0084). Null while held for a fee not fully set. */
             marginPercent?: string | null;
+            /** @description What the Account keeps of the sale: `consideration`, less Stripe's fee when it is passed through. Null while held, or while that fee is not known. Refunds and disputes after the sale are not taken off: see `keptNow`. */
+            net: string | null;
             /** @description Stripe's fee on the sale in its currency, taken off `consideration` when passed through; null until Stripe reports it. */
             processorFee: string | null;
             /** @description The seller bears Stripe's real fee on this sale (ADR 0087). */
             processorFeePassThrough: boolean;
+            /** @description The share of the sale that waits until `reserveUntil` (ADR 0027). Null without a reserve. */
+            reservePercent: string | null;
+            /** Format: date-time */
+            reserveUntil: string | null;
+            /** @description The sale's refunds and bank disputes, oldest first. */
+            returns: components["schemas"]["MorSaleReturn"][];
             /** @description Charged total without tax. */
             sale: string;
+            /** @description The tax inside the charged total. */
+            tax: string;
+            /** @description The ISO country the tax was charged for: the buyer's billing one, which may not be the `buyerCountry` they declared at checkout. Null when none was recorded. */
+            taxCountry: string | null;
         };
         MorSeller: {
             country: string;
@@ -3180,43 +3406,184 @@ export interface components {
                 [key: string]: unknown;
             }[];
             /** @description Decimal string, for per_unit. */
-            unitAmount?: string | null;
+            unitAmount?: components["schemas"]["DecimalInput"] | null;
+        };
+        OverviewCatalogue: {
+            month: components["schemas"]["OverviewCatalogueMonth"];
+            /** @description At most 500. */
+            products: components["schemas"]["OverviewCatalogueProduct"][];
+            /** @description How many products there are. */
+            total: number;
+        };
+        OverviewCatalogueMonth: {
+            /**
+             * Format: date
+             * @description The last day of last month the comparison counts.
+             */
+            previousUntil: string;
+            /**
+             * Format: date
+             * @description The first day of the month the sales are of.
+             */
+            start: string;
+        };
+        OverviewCatalogueProduct: {
+            billingCycle: string | null;
+            category: components["schemas"]["TaxCategory"] | null;
+            currency: string;
+            id: components["schemas"]["ProductId"];
+            imageUrl: string | null;
+            /** @description Whether a payment link can sell it. False when nothing is published, and when it is charged by use with no billing cycle. */
+            linkable: boolean;
+            name: string;
+            /** @description What it sold this month in another currency, never added to sold. */
+            otherCurrencies: {
+                amount: string;
+                currency: string;
+            }[];
+            /** @description The oldest active payment link that sells a price on offer. Null when there is none. Whether the product passed its review is at GET /account/mor/product-reviews. */
+            paymentLinkUrl: string | null;
+            /** @description The lowest price a buyer is offered. Hidden options count only when the product has no other. Null when nothing is published, or when it is charged only by what is used. */
+            price: string | null;
+            /** @enum {string} */
+            pricingModel: "subscription" | "usage" | "one_time" | "prepaid";
+            /** @description Whether an option not archived has a published version, so the product can be sold. */
+            published: boolean;
+            /** @description How many sales this month. */
+            sales: number;
+            /** @description Whether buyers are offered other prices too. */
+            severalPrices: boolean;
+            /** @description What it sold this month in dollars, less what was refunded. */
+            sold: string;
+            /** @description active or archived. */
+            status: string;
         };
         OverviewMetrics: {
             activeSubs: components["schemas"]["IntMetric"];
-            activity: {
-                action: string;
-                id: string;
-                source: string;
-                time: string;
-            }[];
-            arpu: components["schemas"]["MoneyMetric"];
-            arr: components["schemas"]["MoneyMetric"];
-            avgUsagePerAccount: components["schemas"]["MoneyMetric"];
-            billingDisputes: components["schemas"]["IntMetric"];
-            chartData: {
-                date: string;
-                revenue: number;
-                tokens: number;
-            }[];
-            churnRate: components["schemas"]["FloatMetric"];
-            daysToReconcile: components["schemas"]["FloatMetric"];
-            expansionRevenue: components["schemas"]["MoneyMetric"];
+            /** @description Every country the Account ever sold to. */
+            countries: {
+                /** @description The country that bought for the first time most recently. */
+                latest: {
+                    code: string;
+                    newThisMonth: boolean;
+                } | null;
+                total: number;
+            };
+            /** @description A product was published once, archived since or not. */
+            hasProduct: boolean;
+            /** @description A buyer paid once, refunded since or not. */
+            hasSales: boolean;
+            latestSales: components["schemas"]["OverviewSale"][];
+            month: components["schemas"]["OverviewMonth"];
             mrr: components["schemas"]["MoneyMetric"];
-            nrr: components["schemas"]["FloatMetric"];
             payingCustomers: components["schemas"]["IntMetric"];
+            /** @description On sale now, the ones that sold most this month first. */
+            products: components["schemas"]["OverviewProduct"][];
             revenue: components["schemas"]["MoneyMetric"];
-            tokensMetered: components["schemas"]["MoneyMetric"];
-            toolCalls: components["schemas"]["IntMetric"];
+        };
+        /** @description The month so far, in `currency`. Sales in another currency are in `otherCurrencies` and in no total. */
+        OverviewMonth: {
+            /** @description Countries that bought this month. */
+            countries: number;
+            /** @example USD */
+            currency: string;
+            /** @description One point per day until today, each with the total sold from day 1 to it. */
+            days: {
+                /** Format: date */
+                date: string;
+                total: string;
+            }[];
+            /** Format: date */
+            end: string;
+            otherCurrencies: {
+                amount: string;
+                currency: string;
+            }[];
+            /**
+             * Format: date
+             * @description Last month's day the deltas compare up to, both months counted from day 1.
+             */
+            previousUntil: string;
+            /** @description Number of sales, in every currency. */
+            sales: number;
+            salesDelta: number | null;
+            /** @example 620.00 */
+            sold: string;
+            /** @description Whole percentage; null when nothing sold in last month's stretch. */
+            soldDelta: number | null;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            today: string;
+        };
+        OverviewProduct: {
+            billingCycle: string | null;
+            category: components["schemas"]["TaxCategory"] | null;
+            currency: string;
+            id: components["schemas"]["ProductId"];
+            imageUrl: string | null;
+            name: string;
+            price: string | null;
+            salesThisMonth: number;
+        };
+        OverviewProductBuyer: {
+            /** @description The product's part of their latest purchase of it, less what was refunded. */
+            amount: string;
+            currency: string;
+            customerId: components["schemas"]["CustomerId"];
+            name: string | null;
+            /** Format: date-time */
+            paidAt: string;
+            partlyRefunded: boolean;
+        };
+        OverviewProductPage: {
+            /** @description How many people bought it */
+            buyers: number;
+            /** @description The five latest, each once. */
+            latestBuyers: components["schemas"]["OverviewProductBuyer"][];
+            month: components["schemas"]["OverviewCatalogueMonth"];
+            product: components["schemas"]["OverviewCatalogueProduct"];
+            /** @description How many sales more than in the same stretch of last month, or fewer when negative. Null when nothing sold in it. */
+            salesChange: number | null;
+        };
+        OverviewSale: {
+            /** @description What the buyer paid, less refunds. */
+            amount: string;
+            buyerName: string | null;
+            country: string | null;
+            currency: string;
+            /** Format: date-time */
+            paidAt: string;
+            paymentId: components["schemas"]["PaymentId"];
+            productName: string | null;
         };
         Payment: {
             amount: string;
-            /** @description ISO 3166-1 alpha-2 country the buyer paid from, as the checkout recorded it. On the tenant payment list only; absent when no checkout recorded a country. */
+            /** @description What became of a payment that failed, or that the buyer did not finish yet. On GET /billing/payments/{paymentID} only, while the status is `failed` or `pending`. `pending` with `linkActive` false: the link was turned off, so a card that was not sent yet no longer can be, and only a payment already under way still arrives. */
+            attempt?: {
+                linkActive: boolean;
+                /**
+                 * Format: uuid
+                 * @description The payment link the buyer tried on. Null outside a checkout.
+                 */
+                linkId: string | null;
+                /** @description The payment that settled it afterwards, when the buyer bought after all. */
+                paidPaymentId: components["schemas"]["PaymentId"] | null;
+                /** @description Another reminder can still go out: the checkout is open, the buyer did not ask to stop and the link has reminders on. */
+                reminderDue: boolean;
+                /** @description The link's reminder setting now. */
+                remindersOn: boolean;
+                /** @description Reminders that really went out to the buyer. */
+                remindersSent: number;
+            };
+            /** @description ISO 3166-1 alpha-2 country the buyer paid from, as the checkout recorded it. On the tenant payment reads only; absent when no checkout recorded a country. */
             buyerCountry?: string;
             checkoutAction?: components["schemas"]["CheckoutSessionAction"];
             /** Format: date-time */
             createdAt: string;
             currency: string;
+            /** @description ID of the payment that had already paid the same Order when this one was confirmed; absent on any other. A duplicate is refunded and never counted as sold. On the tenant's payment list and single read only. */
+            duplicateOf?: string;
             /**
              * Format: date-time
              * @description When the charge first moved to `failed`. Distinct from the provider's own event clock, which later events move.
@@ -3233,6 +3600,8 @@ export interface components {
             invoiceUrl?: string;
             /** @enum {string} */
             method: "pix" | "card" | "moonpay";
+            /** @description `amount` less `refundedAmount`, present whenever that is, on the tenant's payment list and single read. For a confirmed payment that repeats no other, it is what the payments summary counts as sold. */
+            netAmount?: string;
             /** @description Who paid, resolved through the invoice (its payer, else the customer of the product enrollment it bills). Present only on the tenant-facing dashboard reads — GET /billing/payments and GET /billing/payments/{paymentID}. Null when the invoice has no resolvable customer. */
             payer?: {
                 email?: string | null;
@@ -3253,6 +3622,24 @@ export interface components {
             providerId?: string | null;
             /** @description Total succeeded, non-reversed refunds so far, as a decimal string; absent when nothing was refunded. Partial refunds leave payment status `confirmed`; only a fully refunded aggregate sets `refunded`. Present on tenant-facing reads only. */
             refundedAmount?: string;
+            /** @description What the payment sold. On GET /billing/payments/{paymentID} only. */
+            sale?: {
+                /**
+                 * Format: date-time
+                 * @description When the buyer's refund window closes. Null before the payment and when the sale has none, as a renewal.
+                 */
+                guaranteeEndsAt: string | null;
+                /**
+                 * Format: date-time
+                 * @description The first moment the sale can enter a payout: the minimum delay or the guarantee, whichever is longer. Null before the payment.
+                 */
+                payableFrom: string | null;
+                /** @description Null on a bill that names no product. */
+                productId: components["schemas"]["ProductId"] | null;
+                productName: string | null;
+                /** @description The payment renewed a subscription. */
+                renewal: boolean;
+            };
             /** @enum {string} */
             status: "pending" | "confirmed" | "failed" | "refunded" | "charged_back";
             /** @description Whether this charge can still be released so the same invoice can be paid another way (ADR 0026) — true while it is pending, false once it confirmed or failed. Releasing cancels it at the provider where that is supported, and abandons it regardless where it is not. Transient: present on the create-charge response, not on later reads. The hosted checkout keeps the other payment methods clickable while it is true; treat a missing value as false. */
@@ -3272,6 +3659,26 @@ export interface components {
             /** @description Tenant-level customer. Absent on subscription invoices. */
             payerId?: components["schemas"]["CustomerId"];
             paymentId: components["schemas"]["PaymentId"];
+        };
+        PaymentCurrencyTotals: {
+            /** @example USD */
+            currency: string;
+            payments: number;
+            /** @example 49.90 */
+            pending: string;
+            pendingPayments: number;
+            /**
+             * @description What failed or was charged back.
+             * @example 0.00
+             */
+            problem: string;
+            problemPayments: number;
+            sales: number;
+            /**
+             * @description Confirmed payments less what was refunded. A payment that repeats another of the same Order is not a sale.
+             * @example 297.00
+             */
+            sold: string;
         };
         /** @description Body of payment.failed. */
         PaymentFailedData: {
@@ -3299,6 +3706,7 @@ export interface components {
             id: string;
             /** @description The merchant's own name for the link. Internal: the buyer never sees it. */
             label?: string | null;
+            offer?: components["schemas"]["PaymentLinkOffer"];
             /**
              * Format: uuid
              * @description The price option the link sells (ADR 0062). Without a productVersionId, the link sells the option's current version at pay time, and stops selling when the option is archived.
@@ -3332,7 +3740,7 @@ export interface components {
             /** Format: uuid */
             optionId: string;
             optionName: string;
-            /** @description The option's current base price */
+            /** @description The option's current base price, a decimal string. */
             price?: string;
             /** @enum {string} */
             pricingModel: "subscription" | "one_time" | "usage" | "prepaid";
@@ -3351,7 +3759,21 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** @description What a link that sells one option charges now, as the checkout resolves it. On the link lists only; absent when that price is no longer sold, and on a link with `choices`. */
+        PaymentLinkOffer: {
+            /** @enum {string|null} */
+            billingCycle: "weekly" | "monthly" | "annual" | null;
+            currency: string;
+            /** @description True on a link that keeps the price it was made with (`productVersionId`); false on one that follows the product's current price. */
+            fixed: boolean;
+            /** @description Decimal string; null when the price is by usage. */
+            price: string | null;
+            /** @enum {string} */
+            pricingModel: "subscription" | "one_time" | "usage" | "prepaid";
+        };
         PaymentLinkProduct: {
+            /** @description Once paid, Infi e-mails the buyer what opens the product: its download link or its license key. False, the merchant hands the access over. */
+            accessByEmail?: boolean;
             /**
              * @description Billing cycle of the same resolved version as price. Absent for a one-time offer.
              * @enum {string}
@@ -3440,6 +3862,7 @@ export interface components {
             /** @description Where the merchant sends the payer after paying, if set on the link. */
             successUrl?: string | null;
             testMode: boolean;
+            /** @description Absent while the buyer's country is unknown, as it is on the link's own read: the session's answer carries it (LinkCheckoutSession), zero on a free trial or a usage option. */
             totals?: components["schemas"]["CheckoutTotals"];
             /**
              * @description Why this purchase cannot currently accept payment. Missing buyer country allows collecting contact first. Supplier country can also be missing, or the product may still require UK approval (ADR 0026). `buyer_country_sanctioned`: the declared buyer country is under comprehensive sanctions (product policy P.3); paying is refused with a 422 of the same code. `usage_needs_billing_cycle`: a usage option with no billing cycle, which a link cannot sell. Every sale is the UK Ltd's (ADR 0072).
@@ -3616,10 +4039,12 @@ export interface components {
         PlatformFeatureInput: {
             /** @enum {string} */
             action: "notify" | "overage" | "upgrade" | "block";
+            /** @description A boolean, or a limit: a JSON number from 0 up with at most 22 digits before the point (1e3 is 1000), null for unlimited. */
             free: unknown;
             key: string;
             /** Format: uuid */
             meterId?: string | null;
+            /** @description A boolean, or a limit: a JSON number from 0 up with at most 22 digits before the point (1e3 is 1000), null for unlimited. */
             scale: unknown;
             /** @enum {string} */
             type: "boolean" | "limit";
@@ -3627,7 +4052,7 @@ export interface components {
         PortalBalance: {
             /** @description Decimal. */
             balance: string;
-            /** @description Path of the public checkout where the buyer can buy more of this balance: /pay/{slug}/links/{token}, the store's active link to a credit package granting this meter. Absent when the store sells none. */
+            /** @description Full address of the public checkout where the buyer can buy more of this balance: the store's active link to a credit package granting this meter. Absent when the store sells none. */
             buyUrl?: string;
             /** @description Decimal; units debited from this balance in the previous period. */
             consumedLastPeriod: string;
@@ -3677,8 +4102,9 @@ export interface components {
             dueDate?: string;
             id: components["schemas"]["InvoiceId"];
             number?: string;
-            /** @description Path of the public checkout for this invoice: /pay/{slug}/invoices/{id}. */
+            /** @description The public checkout of this invoice: the path /pay/{slug}/invoices/{id}, or the page's full address in `StorePurchases`. */
             payUrl: string;
+            subscriptionId?: components["schemas"]["SubscriptionId"];
             /** @description Decimal. */
             total: string;
         };
@@ -3755,9 +4181,12 @@ export interface components {
             /** Format: date-time */
             canceledAt?: string;
             card?: components["schemas"]["PortalCard"];
+            currency?: string;
             id: components["schemas"]["SubscriptionId"];
             /** Format: date-time */
             nextBillingDate?: string;
+            /** @description Decimal; what each period costs before usage. Absent when it is all usage. */
+            price?: string;
             productName: string;
             status: string;
             /** @description What the current period has used so far, per meter. Absent without meters. */
@@ -3837,7 +4266,7 @@ export interface components {
                 model: "per_unit" | "tiered" | "volume" | "package";
                 tiers?: components["schemas"]["PriceTier"][];
                 /** @description Decimal string; required for per_unit. */
-                unitAmount?: string | null;
+                unitAmount?: components["schemas"]["DecimalInput"] | null;
                 /** @example gpt-4o */
                 value: string;
             }[];
@@ -3862,12 +4291,14 @@ export interface components {
              * @default []
              */
             tiers: components["schemas"]["PriceTier"][];
-            unitAmount?: string | null;
+            unitAmount?: components["schemas"]["DecimalInput"] | null;
         };
         /** @description A product's price option (ADR 0062): "Mensal", "Anual", "Vitalício". Its terms are versions; `version` is the current one, the newest published. Editing a sold option publishes a new version and whoever pinned the old one keeps it. */
         PriceOption: {
             /** @description Sells to nobody new. */
             archived: boolean;
+            /** @description The price of an option never published: nobody buys it, and publishing sells all of it. Absent once the option has a `version`. */
+            draft?: components["schemas"]["Version"];
             /** @description Left off the store page and the product page; it still sells through its own link. */
             hidden: boolean;
             /** Format: uuid */
@@ -3876,18 +4307,18 @@ export interface components {
             isDefault: boolean;
             name: string;
             position: number;
-            /** @description What the current version charges per meter (its meter prices). */
+            /** @description What the current version, or the `draft`, charges per meter (its meter prices). */
             usage?: components["schemas"]["Price"][];
             version?: components["schemas"]["Version"];
         };
         /** @description On an edit, an absent field keeps the current term. */
         PriceOptionInput: {
             /** @description Decimal string. */
-            basePrice?: string | null;
+            basePrice?: components["schemas"]["DecimalInput"] | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
             /** @description The least a usage or subscription option bills per period (#432). Usage that bills less is topped up by one `commitment` line; nothing rolls over. On an edit, absent keeps it and "" or "0" removes it. */
-            commitmentAmount?: string | null;
+            commitmentAmount?: components["schemas"]["DecimalInput"] | null;
             /** @description ISO 4217 code. A physical product sells only in BRL. */
             currency?: string;
             /** @description Units the option credits (each cycle or on payment). On an edit, absent keeps the current ones and a change publishes a new version. */
@@ -3907,13 +4338,13 @@ export interface components {
         };
         PriceTier: {
             /** @description Decimal string added when the band is used. */
-            flatAmount?: string | null;
+            flatAmount?: components["schemas"]["DecimalInput"] | null;
             /** @description Units per package; package model only. */
-            size?: string | null;
+            size?: components["schemas"]["DecimalInput"] | null;
             /** @description Decimal string. Required. */
-            unitAmount: string;
+            unitAmount: components["schemas"]["DecimalInput"];
             /** @description Inclusive cumulative upper bound, decimal string. Absent or null: the unbounded last band. */
-            upTo?: string | null;
+            upTo?: components["schemas"]["DecimalInput"] | null;
         };
         Product: {
             /** @description This product's own accent, over the business theme (link > product > business). "" clears it on a write; null inherits. */
@@ -3998,7 +4429,7 @@ export interface components {
             purchaseButtonText?: string | null;
         };
         ProductDraftPricing: {
-            basePrice?: string | null;
+            basePrice?: components["schemas"]["DecimalInput"] | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
         };
@@ -4030,7 +4461,7 @@ export interface components {
         };
         ProductOfferAllowance: {
             /** @description Positive whole quantity of service units. */
-            quantity: string;
+            quantity: components["schemas"]["DecimalInput"];
             unit: string;
         };
         ProductOfferUsage: {
@@ -4038,13 +4469,13 @@ export interface components {
             aggregation: "count" | "sum";
             unit: string;
             /** @description Nonnegative decimal with at most eight fractional places. */
-            unitAmount: string;
+            unitAmount: components["schemas"]["DecimalInput"];
             /** @description Optional integration metadata. Metering sums each event's value; this does not extract an arbitrary JSON field. */
             valueProperty?: string | null;
         };
         ProductOfferValues: {
             allowance?: components["schemas"]["ProductOfferAllowance"] | null;
-            basePrice?: string | null;
+            basePrice?: components["schemas"]["DecimalInput"] | null;
             /** @enum {string|null} */
             billingCycle?: "weekly" | "monthly" | "annual" | null;
             /**
@@ -4095,6 +4526,11 @@ export interface components {
         PublicPaymentOption: components["schemas"]["PublicStripeElementsPaymentOption"] | components["schemas"]["PublicMoonPayPaymentOption"];
         /** @description Safe public polling projection. It intentionally excludes PSP references, payer identity, decline details and transient browser-action material. */
         PublicPaymentStatus: {
+            /**
+             * Format: uri
+             * @description Where the buyer downloads what this payment bought. Whoever holds it downloads the product. Only the checkout session's payment status carries it, to the page that opened the session and sends its `X-Checkout-Download-Secret`, while the payment is `confirmed` and for one hour after it; an invoice's payment status never does, because an invoice's address is shared as a receipt. Absent when the product has nothing to download or the access was revoked.
+             */
+            downloadUrl?: string;
             id: components["schemas"]["PaymentId"];
             invoiceStatus: string;
             /** @enum {string} */
@@ -4124,7 +4560,7 @@ export interface components {
             provider: "infi_stripe_uk";
         };
         PublicSubscription: {
-            /** @description The option's recurring price */
+            /** @description The option's recurring price, a decimal string. */
             amount?: string;
             /** @enum {string} */
             billingCycle: "weekly" | "monthly" | "annual";
@@ -4188,6 +4624,29 @@ export interface components {
              */
             default: boolean;
         };
+        Purchase: {
+            /** @description The product's first image. */
+            coverUrl?: string;
+            downloads: components["schemas"]["PortalDownload"][];
+            /** @description The order's, the subscription's, or the key's own id. */
+            id: string;
+            /** @enum {string} */
+            kind: "one_time" | "subscription";
+            licenses: components["schemas"]["License"][];
+            /** @description Paid charges, newest first: one per period on a subscription. */
+            orders: components["schemas"]["PortalOrder"][];
+            /** @description One per product; empty on a charge that names none. */
+            productNames: string[];
+            /** Format: date-time */
+            purchasedAt: string;
+            subscription?: components["schemas"]["PortalSubscription"];
+        };
+        PurchasesSession: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** @example a***@example.com */
+            maskedEmail: string;
+        };
         PutDeliverableRequest: {
             contentType?: string | null;
             fileName?: string | null;
@@ -4204,9 +4663,9 @@ export interface components {
             /** @description A meter the customer's product declares. */
             meter: string;
             /** @description Units bought each time (decimal, more than 0). */
-            quantity: string;
+            quantity: components["schemas"]["DecimalInput"];
             /** @description Buy when the balance falls below this many units (decimal, 0 or more). */
-            threshold: string;
+            threshold: components["schemas"]["DecimalInput"];
         };
         RateCard: {
             currency: string;
@@ -4235,7 +4694,7 @@ export interface components {
             model: "flat" | "per_unit" | "tiered" | "volume" | "package";
             /** @default [] */
             tiers: unknown;
-            unitAmount?: string | null;
+            unitAmount?: components["schemas"]["DecimalInput"] | null;
         };
         ReceivingBalanceSummary: {
             /** Format: date-time */
@@ -4249,6 +4708,8 @@ export interface components {
             available: string;
             currency: string;
             held: string;
+            /** @description Only while not requestPayouts: what the next fortnightly payout pays of what is released by now, after the debt or the credit (`receivable`); zero when the debt takes it all. Debt in another currency is not counted: the run may take it too, at the rate of that moment. */
+            nextPays?: string;
             /** @description Transferred by BR provider; UK lifetime sent beneficiary amount in its actual currency. */
             paid: string;
             /** @description BR waiting funds; UK unassigned accrued entitlement awaiting release or cycle. */
@@ -4257,10 +4718,18 @@ export interface components {
             processing: string | null;
             /** @description Positive debt, negative credit. Kept separate from a future cash forecast. */
             receivable: string;
-            /** @description Only while requestPayouts: what a request would pay now, before the debt (14 days and the guarantee past, funds available, no refund or dispute open). */
+            /** @description What a payout made now would take, before the debt (14 days and the guarantee past, funds available, no refund or dispute open). */
             releasable?: string;
+            /** @description The rest of pending, which is not released yet. releasable + reserveOnRequest + releasing = pending. */
+            releasing?: string;
+            /** @description Only while requestPayouts: what a request would pay now, after the debt or the credit (`receivable`); zero when the debt takes it all. Refused all the same while a payout in the currency is open. */
+            requestPays?: string;
             reserve: string | null;
+            /** @description What that same payout would hold as the reserve. */
+            reserveOnRequest?: string;
             review: string | null;
+            /** @description Everything owed and not sent: pending, available, review, held, processing and reserve. The debt (`receivable`) is not taken off. */
+            total: string;
         };
         ReceivingStatus: {
             registered: boolean;
@@ -4315,7 +4784,7 @@ export interface components {
         };
         SalesSummary: {
             currencies: {
-                /** @description What buyers paid */
+                /** @description What buyers paid, tax included. */
                 charged: string;
                 currency: string;
                 /** @description The part of the net waiting for something before it accrues. */
@@ -4523,6 +4992,17 @@ export interface components {
             referrals: number;
             slug: string;
             status: components["schemas"]["AffiliateStatus"];
+        };
+        StorePurchases: {
+            /** @description Open charges. `payUrl` is absolute here. */
+            bills: components["schemas"]["PortalOpenInvoice"][];
+            hasBalances: boolean;
+            hasPaymentMethods: boolean;
+            name: string;
+            purchases: components["schemas"]["Purchase"][];
+            slug: string;
+            /** @description The store's published support address; absent when it has none. */
+            supportEmail?: string;
         };
         Subscription: {
             /** Format: date-time */
@@ -4766,6 +5246,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        TenantPaymentsSummary: {
+            currencies: components["schemas"]["PaymentCurrencyTotals"][];
+            /** @description Every payment the filters match, in any currency. */
+            payments: number;
+            pendingPayments: number;
+            /** @description Payments that failed or were charged back. */
+            problemPayments: number;
+        };
         /** @description A meter of the product that can carry a top-up, with what one unit costs. */
         TopupMeter: {
             currency: string;
@@ -4866,7 +5354,7 @@ export interface components {
             /** Format: date-time */
             timestamp?: string | null;
             /** @description Decimal string. */
-            value?: string | null;
+            value?: components["schemas"]["DecimalInput"] | null;
         };
         /** @description Per-meter usage totals for a customer over a window. */
         UsageReport: {
@@ -4938,13 +5426,13 @@ export interface components {
         /** @description Complete replacement of the version's consumption configuration. An omitted or empty rates/unitPrices array clears it. */
         VersionConsumptionInput: {
             /** @description Decimal string, at most 8 decimal places. Null never cuts. */
-            floor?: string | null;
+            floor?: components["schemas"]["DecimalInput"] | null;
             rates?: components["schemas"]["ConsumptionRate"][];
             unitPrices?: components["schemas"]["WalletUnitPrice"][];
         };
         VersionGrant: {
             /** @description Decimal string quantity to credit. */
-            amount: string;
+            amount: components["schemas"]["DecimalInput"];
             /** @description Catalog meter key (e.g. tokens). credits aliases the legacy CRD pool. */
             meter: string;
             /**
@@ -4964,7 +5452,7 @@ export interface components {
         };
         WalletMutationRequest: {
             /** @description Decimal string. */
-            amount: string;
+            amount: components["schemas"]["DecimalInput"];
             /**
              * Format: date-time
              * @description Credit only (#432). A future instant after which what is left of this grant is taken off the balance by the worker. Debits spend the soonest-expiring credit first.
@@ -4990,7 +5478,7 @@ export interface components {
              */
             meterId: string;
             /** @description Positive decimal string, at most 8 decimal places. */
-            unitAmount: string;
+            unitAmount: components["schemas"]["DecimalInput"];
         };
         WebhookDelivery: {
             attempts: number;
@@ -5046,12 +5534,17 @@ export interface components {
             status: "applied" | "planned" | "unchanged";
             url: string;
         };
-        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f): the page shows `text` beside a box the buyer ticks before paying, and sends `withdrawalWaiver: true`. In Portuguese (`wd-v1`) for a buyer from Brazil or of unknown country, in English (`wd-v1-en`) for any other. New Orders get `wd-v2` (`wd-v2-en`): the box carries the short `summary` and `text`, the full wording, opens from a link; the Order records both. */
+        /** @description Present when the charge needs the buyer to waive withdrawal (plan 6f). The waiver is in the pay button (`wd-v3`, 2026-12-16): the page labels the button `buttonLabel`, shows `summary` under it, opens `text` (the full wording) from the right of withdrawal it names, and sends the charge with `withdrawalWaiver: true` when the button is clicked, before confirming the payment. In Portuguese (`wd-v3`) for a buyer from Brazil or of unknown country, in English (`wd-v3-en`) for any other. The Order records `summary` and `text`. Older Orders keep `wd-v1` or `wd-v2`. */
         WithdrawalWaiver: {
-            /** @description The short line beside the box (wd-v2 only). */
+            /**
+             * @description The pay button's label.
+             * @example Pagar e acessar agora
+             */
+            buttonLabel?: string;
+            /** @description The line under the pay button; it names `buttonLabel`. */
             summary?: string;
             text: string;
-            /** @example wd-v1 */
+            /** @example wd-v3 */
             version: string;
         };
     };
@@ -5198,6 +5691,15 @@ export interface components {
                 };
             };
         };
+        /** @description The registration was saved somewhere else since the version in `If-Match` (`mor_registration_changed`). Nothing was saved: read it again. */
+        MorRegistrationChanged: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Resource not found */
         NotFound: {
             headers: {
@@ -5311,8 +5813,10 @@ export interface components {
         };
     };
     parameters: {
-        /** @description The single-use grant from `/portal/action-codes/verify`. Required on a code session; ignored for a `portal:write` merchant token. */
+        /** @description The single-use grant from `/portal/action-codes/verify`, asked for this action on this target. Required on a code session; ignored for a `portal:write` merchant token. */
         BuyerActionGrant: string;
+        /** @description The `downloadSecret` the session was opened with. The payment status carries `downloadUrl` only with it. Resuming, charging or acting on the session without it still works, and turns the download off on this page for good: the buyer gets the product by e-mail. */
+        CheckoutDownloadSecret: string;
         /** @description Tenant customer UUID (customers.id). */
         CustomerID: components["schemas"]["CustomerId"];
         /** @description Product enrollment UUID (product_customers.id). */
@@ -5333,7 +5837,7 @@ export interface components {
         FacadeLimit: number;
         /** @description The `planHash` of the plan you reviewed, quoted. Absent answers 428. */
         FacadePlanHash: string;
-        /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+        /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
         IdempotencyKey: string;
         /** @description Stored payment method UUID (payment_instruments.id). */
         InstrumentID: string;
@@ -5349,6 +5853,8 @@ export interface components {
         /** @description The payment link's opaque `plink_*` token. This IS the capability — holding it is the whole authorization, which is why these routes take no API key. */
         LinkToken: string;
         MeterID: string;
+        /** @description The `registrationVersion` you read, quoted. When the registration, its draft or what the Account sells was saved since, it answers 412 `mor_registration_changed` and saves nothing. Absent, it saves over whatever is there. */
+        MorRegistrationIfMatch: string;
         Offset: number;
         /** @description Tenant slug (`tenants.slug`), e.g. `app-aaadd389`. */
         PaySlug: string;
@@ -5440,7 +5946,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -5557,7 +6063,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -5616,7 +6122,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -5652,7 +6158,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -5712,7 +6218,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -5737,6 +6243,15 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            /** @description `trial_already_used`, or `idempotency_key_reused` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             422: components["responses"]["ValidationFailed"];
             429: components["responses"]["RateLimited"];
         };
@@ -5795,7 +6310,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The `planHash` of the plan you reviewed, quoted. Absent answers 428. */
                 "If-Match": components["parameters"]["FacadePlanHash"];
@@ -5882,7 +6397,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -5910,7 +6425,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -6025,7 +6540,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -6073,7 +6588,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -6169,7 +6684,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6269,7 +6784,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -6342,7 +6857,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The `draftHash` you reviewed, quoted. Absent only creates. */
                 "If-Match"?: components["parameters"]["FacadeIfMatchOptional"];
@@ -6383,7 +6898,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The `draftHash` you reviewed, quoted. Absent answers 428. */
                 "If-Match": components["parameters"]["FacadeIfMatch"];
@@ -6564,7 +7079,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The `draftHash` you reviewed, quoted. Absent only creates. */
                 "If-Match"?: components["parameters"]["FacadeIfMatchOptional"];
@@ -6604,7 +7119,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
                 /** @description The `draftHash` you reviewed, quoted. Absent answers 428. */
                 "If-Match": components["parameters"]["FacadeIfMatch"];
@@ -6671,7 +7186,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6707,7 +7222,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6829,7 +7344,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6865,7 +7380,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6901,7 +7416,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path: {
@@ -6961,7 +7476,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -7024,7 +7539,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed verbatim on any retry with the same key. */
+                /** @description Client-supplied key for safe retries. The first response for a key is stored and replayed, with `Idempotent-Replayed: true`, on any retry with the same key by the same caller (the same API key, or the same person), for at least 30 days. After that the key is new and the request runs again, except that a refund, a wallet credit or debit, an invoice, a checkout and a subscription keep their key: repeating it answers what it already created. Another caller, another route or another body answers 409 `idempotency_key_reused`, including a retry sent with a new API key after the old one was rotated. A secret shown once is never stored: the replay has the same resource without it. */
                 "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
             };
             path?: never;
